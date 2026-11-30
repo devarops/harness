@@ -367,7 +367,7 @@ def _commit_activation(root: Path, report: str) -> tuple:
         _abort("Error: acceptance must change exactly one spec.")
     diff_text = git.diff(root)
     removed_lines = _removed_lines(diff_text)
-    if not _is_skip_removal(removed_lines):
+    if not _removes_one_skip(removed_lines):
         _abort("Error: acceptance must remove exactly one skip line.")
     spec = _spec_by_path(root, changed_paths[0])
     criterion = _skip_owner(spec, diff_text, removed_lines[0])
@@ -423,8 +423,8 @@ def _removed_line_position(diff_text: str, removed_line: str) -> int:
     raise ValueError(f"removed line is missing from the diff: {removed_line}")
 
 
-def _is_skip_removal(removed_lines: list) -> bool:
-    """Return whether the diff removed exactly one skip line."""
+def _removes_one_skip(removed_lines: list) -> bool:
+    """Return whether the diff removes exactly one skip line."""
     if len(removed_lines) != 1:
         return False
     return removed_lines[0].lstrip("-").strip().startswith(_SKIP_FIELD)
