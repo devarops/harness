@@ -20,8 +20,9 @@ A conforming target repository provides:
 - One or more top-level `specs/*.spec.toml`, owned by humans.
 - An `AGENTS.md` with a public-interface heading or label that declares one interface.
 - Acceptance tests written through that interface.
-- A running development container named `<repo>_dev` with qed and the test tools, where `make verify` runs the acceptance suite, `make tests` runs the unit suite, and `make mutants` runs the mutation tool and its results command. `make mutants` exits zero when the run completed, with or without survivors, and nonzero only when the run could not start. It honors an optional `ACTIVE` make variable by deselecting that pytest node.
+- A running development container named `<repo>_dev` with qed and the test tools, where `make verify` runs the acceptance suite, `make tests` runs the unit suite, and `make mutants` runs the mutation tool and its results command. `make mutants` exits zero when the run completed, with or without survivors, and nonzero when the run could not start, including a red baseline. It honors an optional `EXCLUDE` make variable, a space-separated list of pytest nodes, by deselecting each node. The mutation baseline keeps the acceptance suite; the exclusion removes only the listed tests. The recipe expands the list with `$(foreach node,$(EXCLUDE),--deselect $(node))`.
 - The target's test command ignores the mutation tool's working copy, such as `pytest --ignore=mutants`.
+- Every acceptance test is named by a criterion's verify command, and a skipped criterion has no failing test, so qed's failed criteria are the complete set of failing acceptance tests.
 - The prompt files in `~/.config/opencode/commands/`, used unchanged.
 - Tests under `tests/` (pytest or testthat) or `spec/` (ShellSpec), and fixtures under `tests/data/`; everything outside those paths is production, except `specs/` and `AGENTS.md`.
 - A clean working tree, and a `.gitignore` that ignores `harness.log` and the two refactor count files.
@@ -47,7 +48,7 @@ Two later commands are planned, and neither is designed yet. Both follow the sam
 
 Harness runs the ATDD outer loop and the TDD inner loop. The outer loop decides what to build; the inner loop builds it one failing unit test at a time.
 
-Before the first pass, a startup gate runs `make verify` once. A failure aborts the run; a pass starts the outer loop. The static preflight runs before the gate. After that, the only full make verify runs at the start of each inner iteration; the mutation gate runs one criterion's verify command.
+Before the first pass, a startup gate runs `make verify` once. A failure aborts the run; a pass starts the outer loop. The static preflight runs before the gate. After that, the only full make verify runs at the start of each inner iteration; the mutation gate captures qed and runs the mutation suite with every failed criterion excluded.
 
 ### Outer loop
 
@@ -66,14 +67,14 @@ One inner cycle runs three prompts, then the mutation gate, then, only after a c
 After `afk-green`, harness runs the mutation gate:
 
 - It records HEAD before `afk-red` as the cycle base, so the reset restores the state the cycle started from.
-- It runs the activated criterion's verify command. If the test fails, it is still red and cannot judge mutants, so harness passes its pytest node as `ACTIVE`. If it passes, harness passes no exclusion.
-- It runs `make mutants` in the container. A nonzero exit aborts the run, because the mutation suite could not start.
+- It captures qed. If the active criterion failed, it collects the pytest node of every failed criterion, deduplicates them, and passes them to `make mutants` as one space-separated `EXCLUDE` value. If the active criterion passed and any criterion failed, it aborts and names every failing criterion, because a green active criterion requires every criterion to be green. If every criterion passed, it passes no exclusion.
+- Otherwise, it runs `make mutants` in the container. On a nonzero exit, harness logs the full output, distinguishes a red baseline, reported when the output contains `Failed to run clean test`, from a tool failure, and stops the run.
 - It reads the `mutmut results` lines that `make mutants` prints and counts the mutants marked survived. Timeouts do not count.
 - A clean run resets the streak to zero and starts the refactor loop.
 - With survivors, harness announces the streak, runs a hard reset to the cycle base, and cleans the tree. The `afk-fail` and `afk-green` commits disappear; the activation and the acceptance test stay. The reset removes whatever those two steps committed, including when a step committed nothing.
-- After the reset, the criterion is red again, so harness runs `make mutants` with its node excluded. A nonzero exit or a surviving mutant aborts the run, because the undo did not restore a clean baseline.
+- After the reset, harness recaptures qed and recomputes the exclusion set, because the reset restores the pre-cycle state and more criteria may be red. It runs `make mutants` with the new set. A nonzero exit or a surviving mutant aborts the run, because the undo did not restore a clean baseline.
 - A clean recheck increments the streak. At the limit the run stops with an error. Otherwise the next cycle starts at `afk-red`, without a verify, because the reset restored a state where the criterion already failed.
-- The exclusion is pytest-only. An active verify command that is not a pytest node aborts the run with an unsupported-exclusion error.
+- The exclusion is pytest-only. A failed criterion whose verify command has no pytest node aborts the run with an unsupported-exclusion error.
 
 A clean gate starts the scored refactor loop:
 
@@ -99,6 +100,8 @@ Harness captures `docker exec <repo>_dev qed verify specs --json` and maps the r
 - Exit code 1 is a verification result; exit code 2 aborts.
 
 After each capture, a spec is open when any of its criteria is skipped or failed. Several specs may be open, and the acceptance prompt activates one skip from them by dependency and risk.
+
+The mutation gate captures the same report. A failed criterion supplies the pytest node from its verify command, and every failed criterion joins the exclusion set.
 
 ## Commit responsibilities
 
@@ -205,7 +208,7 @@ That structure is harness's reason to exist.
 - the startup gate, the post-activation criterion check, the first inner verification, the cycle's tests gate, and the repeat until verification passes;
 - the score protocol: `<score>` extraction, invalid runs, the count files, and the median;
 - the scored refactor loop: the four median outcomes and the pass limit;
-- the mutation gate: the active test check and its exclusion, the results parsing, timeouts ignored, a run that cannot start, a clean run, a survivor reset, the recheck, and the streak limit;
+- the mutation gate: the qed capture, the exclusion of every failed criterion, the refusal when the active criterion is green and another fails, the non-pytest refusal, the results parsing, timeouts ignored, a red baseline and a tool failure, a clean run, a survivor reset, the recheck with a recomputed set, and the streak limit;
 - the preflight for the mutants dry run and real run, the score prompt, and the count files;
 - the log lines.
 
