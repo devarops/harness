@@ -23,6 +23,7 @@ _BEFORE_COUNTS = "score-before.txt"
 _AFTER_COUNTS = "score-after.txt"
 _SURVIVED = ": survived"
 _CRITERION_START = "[[criteria]]"
+_SKIP_FIELD = "skip"
 _NODE_SEPARATOR = "::"
 _HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
@@ -399,7 +400,7 @@ def _is_skip_removal(removed: list) -> bool:
     """Return whether the diff removed exactly one skip line."""
     if len(removed) != 1:
         return False
-    return removed[0].lstrip("-").strip().startswith("skip")
+    return removed[0].lstrip("-").strip().startswith(_SKIP_FIELD)
 
 
 def _is_test(path: str) -> bool:
