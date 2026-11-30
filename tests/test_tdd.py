@@ -4060,6 +4060,25 @@ def test_tdd_keeps_a_passing_acceptance_test_in_mutants(
     assert "ACTIVE=" not in calls.read_text()
 
 
+def test_tdd_deduplicates_the_excluded_nodes():
+    from pathlib import Path
+
+    from harness import qed, spec
+    from harness.tdd import _excluded_nodes
+
+    alpha = spec.Spec(
+        Path("specs/alpha.spec.toml"),
+        "alpha",
+        [
+            spec.Criterion("A", "pytest tests/test_a.py::test_a"),
+            spec.Criterion("B", "pytest tests/test_a.py::test_a"),
+        ],
+    )
+    report = qed.Report({"alpha": alpha}, {"alpha": ["failed", "failed"]})
+
+    assert _excluded_nodes(report) == ["tests/test_a.py::test_a"]
+
+
 def test_tdd_counts_survivors_in_the_mutation_results(
     tmp_path, monkeypatch
 ):
