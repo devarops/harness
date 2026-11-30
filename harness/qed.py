@@ -6,6 +6,11 @@ from dataclasses import dataclass
 from harness import docker
 
 _QED_COMMAND = ("qed", "verify", "specs", "--json")
+_SPECS = "specs"
+_SPEC = "spec"
+_CRITERIA = "criteria"
+_DESCRIPTION = "description"
+_RESULT = "result"
 _PASSED = "passed"
 _FAILED = "failed"
 _SKIPPED = "skipped"
@@ -68,7 +73,7 @@ def _parse_payload(output: str):
         payload = json.loads(output)
     except json.JSONDecodeError as error:
         raise ValueError(f"unreadable qed payload: {output}") from error
-    if not isinstance(payload.get("specs"), list):
+    if not isinstance(payload.get(_SPECS), list):
         raise ValueError(f"payload without specs: {output}")
     return payload
 
@@ -77,9 +82,9 @@ def _check_criterion(reported, criterion, spec_name: str) -> None:
     """Reject a reported criterion that does not match its TOML criterion."""
     if not isinstance(reported, dict):
         raise ValueError(f"criterion entry without fields in {spec_name}")
-    if reported.get("description") != criterion.description:
+    if reported.get(_DESCRIPTION) != criterion.description:
         raise ValueError(f"criterion description mismatch in {spec_name}")
-    result = reported.get("result")
+    result = reported.get(_RESULT)
     if result is None:
         raise ValueError(f"criterion without a result in {spec_name}")
     if result not in _RESULTS:
@@ -96,17 +101,17 @@ def _check_criteria(criteria: list, spec) -> list:
         raise ValueError(f"criterion count mismatch for {spec.name}")
     for reported, criterion in zip(criteria, spec.criteria):
         _check_criterion(reported, criterion, spec.name)
-    return [reported["result"] for reported in criteria]
+    return [reported[_RESULT] for reported in criteria]
 
 
 def _resolve_entry(entry: dict, specs_by_name: dict) -> tuple:
     """Return the spec an entry reports and its results, rejecting a malformed entry."""
-    name = entry.get("spec")
+    name = entry.get(_SPEC)
     if name is None:
         raise ValueError(f"entry without a spec name: {entry}")
     if name not in specs_by_name:
         raise ValueError(f"unknown spec name: {name}")
-    criteria = entry.get("criteria")
+    criteria = entry.get(_CRITERIA)
     if not isinstance(criteria, list):
         raise ValueError(f"entry without a criteria list: {entry}")
     spec = specs_by_name[name]
@@ -143,5 +148,5 @@ def verify(container: str, specs: list) -> Report:
     if completed.returncode == _CONFIGURATION_EXIT_CODE:
         raise SystemExit(_FAILURE_EXIT_CODE)
     payload = _parse_payload(completed.stdout)
-    specs_mapped, results = _map_specs(payload["specs"], specs)
+    specs_mapped, results = _map_specs(payload[_SPECS], specs)
     return Report(specs=specs_mapped, results=results)
