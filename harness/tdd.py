@@ -14,6 +14,7 @@ _LOG_NAME = "harness.log"
 _SPEC_DIR = "specs/"
 _PROMPT_DIR = Path.home() / ".config" / "opencode" / "commands"
 _CONTAINER_SUFFIX = "_dev"
+_SHELL = ("sh", "-c")
 _FRAMES = "|/-\\"
 _FRAME_INTERVAL = 0.2
 _SCORE_PROMPT = "afk-score.md"
@@ -142,7 +143,7 @@ def _required_node(command: str):
 
 def _verify_fails(container: str, command: str) -> bool:
     """Return whether a verify command fails."""
-    return docker.run(container, ["sh", "-c", command], docker.WORKDIR).returncode != 0
+    return docker.run(container, [*_SHELL, command], docker.WORKDIR).returncode != 0
 
 
 def _excluded_node(container: str, criterion):
