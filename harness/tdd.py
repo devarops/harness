@@ -465,6 +465,14 @@ def _announce(root: Path, line: str) -> None:
     print(line, flush=True)
 
 
+def _spin(stop: threading.Event) -> None:
+    """Print the waiting frames until the stop event is set."""
+    for frame in itertools.cycle(_FRAMES[1:]):
+        if stop.wait(_FRAME_INTERVAL):
+            return
+        print(f"\r{frame}", end="", flush=True)
+
+
 @contextmanager
 def _waiting():
     """Cycle frames on the terminal while the caller waits."""
@@ -472,15 +480,8 @@ def _waiting():
         yield
         return
     stop = threading.Event()
-
-    def spin():
-        for frame in itertools.cycle(_FRAMES[1:]):
-            if stop.wait(_FRAME_INTERVAL):
-                return
-            print(f"\r{frame}", end="", flush=True)
-
     print(f"\r{_FRAMES[0]}", end="", flush=True)
-    thread = threading.Thread(target=spin, daemon=True)
+    thread = threading.Thread(target=_spin, args=(stop,), daemon=True)
     thread.start()
     try:
         yield
