@@ -147,6 +147,19 @@ def _excluded_node(container: str, criterion):
     return node
 
 
+def _excluded_nodes(report) -> list:
+    """Return the node of every failed criterion, without repeats."""
+    nodes = []
+    for name, results in report.results.items():
+        for criterion, result in zip(report.specs[name].criteria, results):
+            if result != "failed":
+                continue
+            node = _acceptance_node(criterion)
+            if node not in nodes:
+                nodes.append(node)
+    return nodes
+
+
 def _survivors(output: str) -> int:
     """Return how many result lines report a surviving mutant."""
     return sum(
