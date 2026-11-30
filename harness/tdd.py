@@ -129,6 +129,16 @@ def _acceptance_node(criterion):
     return next((part for part in criterion.verify.split() if "::" in part), None)
 
 
+def _failed_criteria(report) -> list:
+    """Return the criteria qed reports as failed."""
+    return [
+        criterion
+        for name, results in report.results.items()
+        for criterion, result in zip(report.specs[name].criteria, results)
+        if result == "failed"
+    ]
+
+
 def _acceptance_failed(container: str, criterion) -> bool:
     """Return whether the criterion's verify command fails."""
     command = ["sh", "-c", criterion.verify]
@@ -150,13 +160,10 @@ def _excluded_node(container: str, criterion):
 def _excluded_nodes(report) -> list:
     """Return the node of every failed criterion, without repeats."""
     nodes = []
-    for name, results in report.results.items():
-        for criterion, result in zip(report.specs[name].criteria, results):
-            if result != "failed":
-                continue
-            node = _acceptance_node(criterion)
-            if node not in nodes:
-                nodes.append(node)
+    for criterion in _failed_criteria(report):
+        node = _acceptance_node(criterion)
+        if node not in nodes:
+            nodes.append(node)
     return nodes
 
 
