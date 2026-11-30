@@ -401,9 +401,9 @@ def _removed_line_position(diff_text: str, removed: str) -> int:
     """Return the new-file line number where the removed line sat."""
     position = None
     for line in diff_text.splitlines():
-        header = _HUNK_HEADER.match(line)
-        if header:
-            position = int(header.group(1))
+        hunk = _HUNK_HEADER.match(line)
+        if hunk:
+            position = int(hunk.group(1))
             continue
         if position is None or _is_diff_header(line):
             continue
