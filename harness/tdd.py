@@ -36,7 +36,7 @@ def tdd(max_passes: int = 10, model=None) -> None:
         if complete:
             return
     _abort(
-        f"≡≡≡ DONE: {_plural(max_passes, 'acceptance cycle')} completed. ≡≡≡"
+        f"≡≡≡ DONE: {_count_with_noun(max_passes, 'acceptance cycle')} completed. ≡≡≡"
     )
 
 
@@ -258,7 +258,7 @@ def _mutation_gate(
         _abort("Error: make mutants fails after the reset.")
     if streak == max_passes:
         _abort(
-            f"Error: mutants survived {_plural(streak, 'cycle')} in a row."
+            f"Error: mutants survived {_count_with_noun(streak, 'cycle')} in a row."
         )
     return streak
 
@@ -426,7 +426,7 @@ def _has_production(paths: list) -> bool:
     return any(not _is_test(path) for path in paths)
 
 
-def _plural(count: int, noun: str) -> str:
+def _count_with_noun(count: int, noun: str) -> str:
     """Return the count with its noun, plural unless the count is one."""
     return f"{count} {noun}" + ("" if count == 1 else "s")
 
