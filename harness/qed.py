@@ -24,7 +24,7 @@ class Report:
     @property
     def failed(self) -> list:
         """Return the spec name and description of each failed criterion."""
-        return self._named(_FAILED)
+        return self._named_descriptions(_FAILED)
 
     @property
     def failed_criteria(self) -> list:
@@ -34,7 +34,7 @@ class Report:
     @property
     def skipped(self) -> list:
         """Return the spec name and description of each skipped criterion."""
-        return self._named(_SKIPPED)
+        return self._named_descriptions(_SKIPPED)
 
     def passed(self, spec, criterion) -> bool:
         """Return whether the criterion passed."""
@@ -50,7 +50,7 @@ class Report:
             if actual == result
         ]
 
-    def _named(self, result: str) -> list:
+    def _named_descriptions(self, result: str) -> list:
         """Return the spec name and description of each criterion with this result."""
         return [
             (name, criterion.description)
