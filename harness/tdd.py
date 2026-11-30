@@ -129,6 +129,16 @@ def _pytest_node(command: str):
     return next((part for part in command.split() if "::" in part), None)
 
 
+def _required_node(criterion):
+    """Return the criterion's pytest node, or abort when it has none."""
+    node = _pytest_node(criterion.verify)
+    if node is None:
+        _abort(
+            "Error: unsupported acceptance runner for the mutation exclusion."
+        )
+    return node
+
+
 def _acceptance_failed(container: str, criterion) -> bool:
     """Return whether the criterion's verify command fails."""
     command = ["sh", "-c", criterion.verify]
@@ -139,12 +149,7 @@ def _excluded_node(container: str, criterion):
     """Return the node to exclude from mutation, or None when it passes."""
     if not _acceptance_failed(container, criterion):
         return None
-    node = _pytest_node(criterion.verify)
-    if node is None:
-        _abort(
-            "Error: unsupported acceptance runner for the mutation exclusion."
-        )
-    return node
+    return _required_node(criterion)
 
 
 def _excluded_nodes(report) -> list:
