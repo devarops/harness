@@ -362,16 +362,16 @@ def _record_median(root: Path, side: str, median) -> None:
 
 def _commit_activation(root: Path, report: str) -> tuple:
     """Commit the activation acceptance left behind."""
-    changed = git.changed_paths(root)
-    if len(changed) != 1 or not changed[0].startswith(_SPEC_DIR):
+    changed_paths = git.changed_paths(root)
+    if len(changed_paths) != 1 or not changed_paths[0].startswith(_SPEC_DIR):
         _abort("Error: acceptance must change exactly one spec.")
     diff_text = git.diff(root)
     removed = _removed_lines(diff_text)
     if not _is_skip_removal(removed):
         _abort("Error: acceptance must remove exactly one skip line.")
-    spec = _spec_by_path(root, changed[0])
+    spec = _spec_by_path(root, changed_paths[0])
     criterion = _skip_owner(spec, diff_text, removed[0])
-    git.add(root, changed[0])
+    git.add(root, changed_paths[0])
     git.commit(root, commit.activation_message(criterion, report))
     return spec, criterion
 
