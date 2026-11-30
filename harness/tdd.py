@@ -58,9 +58,9 @@ def _preflight(root: Path) -> None:
     if not _declares_interface(root):
         _abort(f"Error: {_AGENTS_FILE} must declare the {_INTERFACE_PHRASE}.")
     ignore = _gitignore(root)
-    if not _names_in(ignore, _LOG_NAME):
+    if not _contains_all(ignore, _LOG_NAME):
         _abort(f"Error: {_GITIGNORE} must ignore {_LOG_NAME}.")
-    if not _names_in(ignore, _BEFORE_COUNTS, _AFTER_COUNTS):
+    if not _contains_all(ignore, _BEFORE_COUNTS, _AFTER_COUNTS):
         _abort(f"Error: {_GITIGNORE} must ignore the score count files.")
     if not _prompt_exists(_SCORE_PROMPT):
         _abort("Error: the score prompt is missing.")
@@ -513,8 +513,8 @@ def _declares_interface(root: Path) -> bool:
     return agents.is_file() and _INTERFACE_PHRASE in agents.read_text().lower()
 
 
-def _names_in(text: str, *names: str) -> bool:
-    """Return whether the text names every given file."""
+def _contains_all(text: str, *names: str) -> bool:
+    """Return whether the text contains every given name."""
     return all(name in text for name in names)
 
 
