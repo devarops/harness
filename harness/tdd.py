@@ -395,14 +395,18 @@ def _spec_by_path(root: Path, path: str):
     return next(item for item in import_specs(root) if item.path == root / path)
 
 
+def _criterion_number(text: list, line_number: int) -> int:
+    """Return the one-based criterion number before the line."""
+    return sum(
+        1 for line in text[: line_number - 1] if line.strip() == _CRITERION_START
+    )
+
+
 def _skip_owner(spec, diff_text: str, removed_line: str):
     """Return the criterion whose skip line the diff removed."""
     line_number = _removed_line_number(diff_text, removed_line)
     text = spec.path.read_text().splitlines()
-    criterion_number = sum(
-        1 for line in text[: line_number - 1] if line.strip() == _CRITERION_START
-    )
-    return spec.criteria[criterion_number - 1]
+    return spec.criteria[_criterion_number(text, line_number) - 1]
 
 
 def _removed_line_number(diff_text: str, removed_line: str) -> int:
