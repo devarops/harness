@@ -36,6 +36,10 @@ class Report:
         """Return the spec name and description of each skipped criterion."""
         return self._named(_SKIPPED)
 
+    def passed(self, spec, criterion) -> bool:
+        """Return whether the criterion passed."""
+        return self.results[spec.name][spec.criteria.index(criterion)] == _PASSED
+
     def _criteria(self, result: str) -> list:
         """Return the spec name and criterion for each criterion with this result."""
         return [
