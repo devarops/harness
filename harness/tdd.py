@@ -237,7 +237,7 @@ def _run_cycle(
     criterion,
 ) -> int:
     """Run one inner cycle and return the streak, or zero when it is kept."""
-    base = git.head(root)
+    cycle_base = git.head(root)
     _announce(root, f"--- TDD cycle {cycle} (ATDD {pass_number}/{max_passes}) ---")
     _run_prompt(root, "--- TDD Red ---", _RED_PROMPT, model)
     if _has_production(git.changed_paths(root)):
@@ -249,7 +249,7 @@ def _run_cycle(
     _run_prompt(root, "--- TDD Green ---", _GREEN_PROMPT, model)
     if _has_test(git.commit_paths(root)):
         _abort("Error: the green phase changed a test.")
-    streak = _mutation_gate(root, max_passes, base, streak, criterion)
+    streak = _mutation_gate(root, max_passes, cycle_base, streak, criterion)
     if streak:
         return streak
     _refactor(root, max_passes, model)
@@ -257,7 +257,7 @@ def _run_cycle(
 
 
 def _mutation_gate(
-    root: Path, max_passes: int, base: str, streak: int, criterion
+    root: Path, max_passes: int, cycle_base: str, streak: int, criterion
 ) -> int:
     """Reset the cycle and return the streak, or zero when it is kept."""
     container = _container(root)
@@ -266,7 +266,7 @@ def _mutation_gate(
         return 0
     streak += 1
     _announce(root, f"--- TDD Mutants survived {streak} of {max_passes} ---")
-    _reset_cycle(root, base)
+    _reset_cycle(root, cycle_base)
     if not _mutation_clean(container, node):
         _abort("Error: make mutants fails after the reset.")
     if streak == max_passes:
