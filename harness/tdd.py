@@ -470,7 +470,7 @@ def _announce(root: Path, line: str) -> None:
     print(line, flush=True)
 
 
-def _spin(stop: threading.Event) -> None:
+def _spin_frames(stop: threading.Event) -> None:
     """Print the waiting frames until the stop event is set."""
     for frame in itertools.cycle(_FRAMES[1:]):
         if stop.wait(_FRAME_INTERVAL):
@@ -486,7 +486,7 @@ def _waiting():
         return
     stop = threading.Event()
     print(f"\r{_FRAMES[0]}", end="", flush=True)
-    thread = threading.Thread(target=_spin, args=(stop,), daemon=True)
+    thread = threading.Thread(target=_spin_frames, args=(stop,), daemon=True)
     thread.start()
     try:
         yield
