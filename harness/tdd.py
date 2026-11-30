@@ -21,6 +21,12 @@ _SHELL = ("sh", "-c")
 _MAKE = "make"
 _FRAMES = "|/-\\"
 _FRAME_INTERVAL = 0.2
+_ACCEPTANCE_PROMPT = "atdd-acceptance.md"
+_ACCEPTANCE_RED_PROMPT = "atdd-red.md"
+_RED_PROMPT = "afk-red.md"
+_FAIL_PROMPT = "afk-fail.md"
+_GREEN_PROMPT = "afk-green.md"
+_REFACTOR_PROMPT = "afk-refactor.md"
 _SCORE_PROMPT = "afk-score.md"
 _BEFORE_COUNTS = "score-before.txt"
 _AFTER_COUNTS = "score-after.txt"
@@ -93,7 +99,7 @@ def _acceptance(
     return _run_prompt(
         root,
         f"=== Acceptance cycle {pass_number} of {max_passes} ===",
-        "atdd-acceptance.md",
+        _ACCEPTANCE_PROMPT,
         model,
     )
 
@@ -112,7 +118,7 @@ def _activation(root: Path, container: str, output: str):
 def _acceptance_red(root: Path, model) -> None:
     """Run the acceptance red and refuse a production commit."""
     head = git.head(root)
-    _run_prompt(root, "=== ATDD Red ===", "atdd-red.md", model)
+    _run_prompt(root, "=== ATDD Red ===", _ACCEPTANCE_RED_PROMPT, model)
     if _added_production(root, head):
         _abort("Error: the acceptance red committed production.")
 
@@ -232,14 +238,14 @@ def _run_cycle(
     """Run one inner cycle and return the streak, or zero when it is kept."""
     base = git.head(root)
     _announce(root, f"--- TDD cycle {cycle} (ATDD {pass_number}/{max_passes}) ---")
-    _run_prompt(root, "--- TDD Red ---", "afk-red.md", model)
+    _run_prompt(root, "--- TDD Red ---", _RED_PROMPT, model)
     if _has_production(git.changed_paths(root)):
         _abort("Error: the unit red changed production.")
     head = git.head(root)
-    _run_prompt(root, "--- TDD Fail ---", "afk-fail.md", model)
+    _run_prompt(root, "--- TDD Fail ---", _FAIL_PROMPT, model)
     if _added_production(root, head):
         _abort("Error: the unit fail committed production.")
-    _run_prompt(root, "--- TDD Green ---", "afk-green.md", model)
+    _run_prompt(root, "--- TDD Green ---", _GREEN_PROMPT, model)
     if _has_test(git.commit_paths(root)):
         _abort("Error: the green phase changed a test.")
     streak = _mutation_gate(root, max_passes, base, streak, criterion)
@@ -282,7 +288,7 @@ def _refactor(root: Path, max_passes: int, model) -> None:
         _run_prompt(
             root,
             f"--- TDD Refactor {attempt} of {max_passes} ---",
-            "afk-refactor.md",
+            _REFACTOR_PROMPT,
             model,
         )
         if git.changed_paths(root):
