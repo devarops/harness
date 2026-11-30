@@ -13,6 +13,7 @@ from harness.spec import import_specs, is_spec_present
 _LOG_NAME = "harness.log"
 _SPEC_DIR = "specs/"
 _AGENTS_FILE = "AGENTS.md"
+_GITIGNORE = ".gitignore"
 _INTERFACE_PHRASE = "public interface"
 _PROMPT_DIR = Path.home() / ".config" / "opencode" / "commands"
 _CONTAINER_SUFFIX = "_dev"
@@ -51,9 +52,9 @@ def _preflight(root: Path) -> None:
         _abort(f"Error: {_AGENTS_FILE} must declare the {_INTERFACE_PHRASE}.")
     ignore = _gitignore(root)
     if not _names_in(ignore, _LOG_NAME):
-        _abort(f"Error: .gitignore must ignore {_LOG_NAME}.")
+        _abort(f"Error: {_GITIGNORE} must ignore {_LOG_NAME}.")
     if not _names_in(ignore, _BEFORE_COUNTS, _AFTER_COUNTS):
-        _abort("Error: .gitignore must ignore the score count files.")
+        _abort(f"Error: {_GITIGNORE} must ignore the score count files.")
     if not _prompt_exists(_SCORE_PROMPT):
         _abort("Error: the score prompt is missing.")
     if not _has_mutants_target(root):
@@ -524,5 +525,5 @@ def _container(root: Path) -> str:
 
 def _gitignore(root: Path) -> str:
     """Return the target gitignore text, or an empty string without one."""
-    ignore = root / ".gitignore"
+    ignore = root / _GITIGNORE
     return ignore.read_text() if ignore.is_file() else ""
