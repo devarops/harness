@@ -12,6 +12,7 @@ from harness.spec import import_specs, is_spec_present
 
 _LOG_NAME = "harness.log"
 _SPEC_DIR = "specs/"
+_INTERFACE_PHRASE = "public interface"
 _PROMPT_DIR = Path.home() / ".config" / "opencode" / "commands"
 _CONTAINER_SUFFIX = "_dev"
 _SHELL = ("sh", "-c")
@@ -45,7 +46,7 @@ def _preflight(root: Path) -> None:
     if not is_spec_present(root):
         _abort("Error: no specs/*.spec.toml found at the repository root.")
     if not _declares_interface(root):
-        _abort("Error: AGENTS.md must declare the public interface.")
+        _abort(f"Error: AGENTS.md must declare the {_INTERFACE_PHRASE}.")
     if not _ignores_log(root):
         _abort("Error: .gitignore must ignore harness.log.")
     if not _ignores_counts(root):
@@ -482,7 +483,7 @@ def _abort(message: str) -> None:
 def _declares_interface(root: Path) -> bool:
     """Return whether the target names its public interface."""
     agents = root / "AGENTS.md"
-    return agents.is_file() and "public interface" in agents.read_text().lower()
+    return agents.is_file() and _INTERFACE_PHRASE in agents.read_text().lower()
 
 
 def _ignores_log(root: Path) -> bool:
