@@ -110,7 +110,7 @@ def _acceptance_red(root: Path, model) -> None:
         _abort("Error: the acceptance red committed production.")
 
 
-def _make(container: str, target: str, *arguments):
+def _run_make(container: str, target: str, *arguments):
     """Run a make target with arguments and return the completed process."""
     command = ["make", target, *arguments]
     return docker.run(container, command, docker.WORKDIR)
@@ -118,12 +118,12 @@ def _make(container: str, target: str, *arguments):
 
 def _verify_passes(container: str) -> bool:
     """Return whether make verify passes in the container."""
-    return _make(container, "verify").returncode == 0
+    return _run_make(container, "verify").returncode == 0
 
 
 def _tests_pass(container: str) -> bool:
     """Return whether make tests passes in the container."""
-    return _make(container, "tests").returncode == 0
+    return _run_make(container, "tests").returncode == 0
 
 
 def _pytest_node(command: str):
@@ -178,7 +178,7 @@ def _survivor_count(output: str) -> int:
 def _mutation_clean(container: str, node=None) -> bool:
     """Return whether make mutants reports no surviving mutant."""
     arguments = [f"ACTIVE={node}"] if node else []
-    completed = _make(container, "mutants", *arguments)
+    completed = _run_make(container, "mutants", *arguments)
     if completed.returncode != 0:
         _abort("Error: the mutation suite could not start.")
     return _survivor_count(completed.stdout) == 0
