@@ -64,9 +64,10 @@ def _preflight(root: Path) -> None:
         _abort(f"Error: {_GITIGNORE} must ignore the score count files.")
     if not _prompt_exists(_SCORE_PROMPT):
         _abort("Error: the score prompt is missing.")
-    if not _has_mutants_target(root):
+    container = _container(root)
+    if not _has_mutants_target(container):
         _abort("Error: the mutants target is missing.")
-    if not _mutation_clean(_container(root)):
+    if not _mutation_clean(container):
         _abort("Error: mutants survive before the first pass.")
     if git.changed_paths(root):
         _abort("Error: the working tree is not clean.")
@@ -524,9 +525,8 @@ def _prompt_exists(name: str) -> bool:
     return (_PROMPT_DIR / name).is_file()
 
 
-def _has_mutants_target(root: Path) -> bool:
+def _has_mutants_target(container: str) -> bool:
     """Return whether make can dry-run the mutants target."""
-    container = _container(root)
     command = [_MAKE, "--dry-run", "mutants"]
     return docker.run(container, command, docker.WORKDIR).returncode == 0
 
