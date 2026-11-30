@@ -18,6 +18,7 @@ _INTERFACE_PHRASE = "public interface"
 _PROMPT_DIR = Path.home() / ".config" / "opencode" / "commands"
 _CONTAINER_SUFFIX = "_dev"
 _SHELL = ("sh", "-c")
+_MAKE = "make"
 _FRAMES = "|/-\\"
 _FRAME_INTERVAL = 0.2
 _SCORE_PROMPT = "afk-score.md"
@@ -118,7 +119,7 @@ def _acceptance_red(root: Path, model) -> None:
 
 def _run_make(container: str, target: str, *arguments):
     """Run a make target with arguments and return the completed process."""
-    command = ["make", target, *arguments]
+    command = [_MAKE, target, *arguments]
     return docker.run(container, command, docker.WORKDIR)
 
 
@@ -519,7 +520,7 @@ def _prompt_exists(name: str) -> bool:
 def _has_mutants_target(root: Path) -> bool:
     """Return whether make can dry-run the mutants target."""
     container = _container(root)
-    command = ["make", "--dry-run", "mutants"]
+    command = [_MAKE, "--dry-run", "mutants"]
     return docker.run(container, command, docker.WORKDIR).returncode == 0
 
 
