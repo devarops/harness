@@ -22,6 +22,7 @@ _BEFORE_COUNTS = "score-before.txt"
 _AFTER_COUNTS = "score-after.txt"
 _SURVIVED = ": survived"
 _CRITERION_START = "[[criteria]]"
+_NODE_SEPARATOR = "::"
 _HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
 
@@ -128,7 +129,7 @@ def _tests_pass(container: str) -> bool:
 
 def _pytest_node(command: str):
     """Return the pytest node of a command, or None."""
-    return next((part for part in command.split() if "::" in part), None)
+    return next((part for part in command.split() if _NODE_SEPARATOR in part), None)
 
 
 def _required_node(command: str):
