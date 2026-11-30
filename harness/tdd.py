@@ -60,7 +60,7 @@ def _preflight(root: Path) -> None:
 
 def _startup_gate(root: Path) -> None:
     """Refuse a run whose verification fails before the first pass."""
-    if not _verified(_container(root)):
+    if not _verify_passes(_container(root)):
         _abort("Error: make verify fails before the first pass.")
 
 
@@ -115,7 +115,7 @@ def _make(container: str, target: str, *arguments):
     return docker.run(container, command, docker.WORKDIR)
 
 
-def _verified(container: str) -> bool:
+def _verify_passes(container: str) -> bool:
     """Return whether make verify passes in the container."""
     return _make(container, "verify").returncode == 0
 
@@ -181,7 +181,7 @@ def _inner_loop(
     """Run inner cycles until the tests and the verification pass."""
     cycle = 0
     while True:
-        if _verified(container):
+        if _verify_passes(container):
             return
         cycle = _run_until_kept(
             root, max_passes, number, model, cycle, criterion
