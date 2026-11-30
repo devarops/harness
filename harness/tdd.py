@@ -149,12 +149,8 @@ def _excluded_node(container: str, criterion):
 
 def _excluded_nodes(report) -> list:
     """Return the node of every failed criterion, without repeats."""
-    nodes = []
-    for criterion in report.failed_criteria:
-        node = _acceptance_node(criterion)
-        if node not in nodes:
-            nodes.append(node)
-    return nodes
+    nodes = map(_acceptance_node, report.failed_criteria)
+    return list(dict.fromkeys(nodes))
 
 
 def _survivors(output: str) -> int:
