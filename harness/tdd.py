@@ -139,15 +139,14 @@ def _required_node(criterion):
     return node
 
 
-def _acceptance_failed(container: str, criterion) -> bool:
-    """Return whether the criterion's verify command fails."""
-    command = ["sh", "-c", criterion.verify]
-    return docker.run(container, command, docker.WORKDIR).returncode != 0
+def _verify_fails(container: str, command: str) -> bool:
+    """Return whether a verify command fails."""
+    return docker.run(container, ["sh", "-c", command], docker.WORKDIR).returncode != 0
 
 
 def _excluded_node(container: str, criterion):
     """Return the node to exclude from mutation, or None when it passes."""
-    if not _acceptance_failed(container, criterion):
+    if not _verify_fails(container, criterion.verify):
         return None
     return _required_node(criterion)
 
