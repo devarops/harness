@@ -29,6 +29,10 @@ class Spec:
     criteria: list = field(default_factory=list)
 
 
+_DESCRIPTION = "description"
+_VERIFY = "verify"
+_RUN = "run"
+_SKIP = "skip"
 _SENTENCE_PATTERN = r"(.+?[.!?])(?:\s|$)"
 
 
@@ -78,21 +82,21 @@ def _import_spec(path):
 
 def _parse_criterion(item):
     """Return the criterion declared in a TOML table."""
-    command = item["verify"]["run"]
-    return Criterion(item["description"], command, item.get("skip"))
+    command = item[_VERIFY][_RUN]
+    return Criterion(item[_DESCRIPTION], command, item.get(_SKIP))
 
 
 def _check_required_fields(criteria, path):
     """Reject a criterion that lacks a required field."""
     for criterion in criteria:
-        if "description" not in criterion:
+        if _DESCRIPTION not in criterion:
             raise ValueError(f"criterion without a description in {path}")
-        if "verify" not in criterion:
+        if _VERIFY not in criterion:
             raise ValueError(f"criterion without a verify block in {path}")
-        _check_run_command(criterion["verify"], path)
+        _check_run_command(criterion[_VERIFY], path)
 
 
 def _check_run_command(verify, path):
     """Reject a verify block that declares no run command."""
-    if "run" not in verify:
+    if _RUN not in verify:
         raise ValueError(f"criterion without a run command in {path}")
