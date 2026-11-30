@@ -29,6 +29,8 @@ class Spec:
     criteria: list = field(default_factory=list)
 
 
+_SPECS_DIR = "specs"
+_SPEC_GLOB = "*.spec.toml"
 _NAME = "name"
 _CRITERIA = "criteria"
 _DESCRIPTION = "description"
@@ -70,7 +72,7 @@ def _record_unique_name(name, seen_names):
 
 def _spec_paths(root):
     """Return the top-level spec paths under the repository root in order."""
-    return sorted((root / "specs").glob("*.spec.toml"))
+    return sorted((root / _SPECS_DIR).glob(_SPEC_GLOB))
 
 
 def _import_spec(path):
