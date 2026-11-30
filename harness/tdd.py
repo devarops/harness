@@ -166,14 +166,14 @@ def _excluded_nodes(report) -> list:
     return _unique_pytest_nodes(report.failed_criteria)
 
 
-def _is_survivor(line: str) -> bool:
+def _is_survivor_line(line: str) -> bool:
     """Return whether a result line reports a surviving mutant."""
     return line.rstrip().endswith(_SURVIVED)
 
 
 def _survivor_count(output: str) -> int:
     """Return how many result lines report a surviving mutant."""
-    return sum(1 for line in output.splitlines() if _is_survivor(line))
+    return sum(1 for line in output.splitlines() if _is_survivor_line(line))
 
 
 def _mutation_clean(container: str, node=None) -> bool:
