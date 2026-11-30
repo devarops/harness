@@ -29,25 +29,27 @@ class Report:
     @property
     def failed_criteria(self) -> list:
         """Return the criteria qed reports as failed."""
-        return [
-            criterion
-            for name, results in self.results.items()
-            for criterion, result in zip(self.specs[name].criteria, results)
-            if result == _FAILED
-        ]
+        return [criterion for _, criterion in self._criteria(_FAILED)]
 
     @property
     def skipped(self) -> list:
         """Return the spec name and description of each skipped criterion."""
         return self._named(_SKIPPED)
 
+    def _criteria(self, result: str) -> list:
+        """Return the spec name and criterion for each criterion with this result."""
+        return [
+            (name, criterion)
+            for name, results in self.results.items()
+            for criterion, actual in zip(self.specs[name].criteria, results)
+            if actual == result
+        ]
+
     def _named(self, result: str) -> list:
         """Return the spec name and description of each criterion with this result."""
         return [
             (name, criterion.description)
-            for name, results in self.results.items()
-            for criterion, actual in zip(self.specs[name].criteria, results)
-            if actual == result
+            for name, criterion in self._criteria(result)
         ]
 
 
