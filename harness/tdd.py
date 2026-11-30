@@ -368,12 +368,17 @@ def _commit_activation(root: Path, report: str) -> tuple:
     return spec, criterion
 
 
+def _is_diff_header(line: str) -> bool:
+    """Return whether the diff line is a file header."""
+    return line.startswith(("---", "+++"))
+
+
 def _removed_lines(diff_text: str) -> list:
     """Return the lines the diff removed, without its file headers."""
     return [
         line
         for line in diff_text.splitlines()
-        if line.startswith("-") and not line.startswith("---")
+        if line.startswith("-") and not _is_diff_header(line)
     ]
 
 
@@ -400,7 +405,7 @@ def _removed_line_position(diff_text: str, removed: str) -> int:
         if header:
             position = int(header.group(1))
             continue
-        if position is None or line.startswith("---") or line.startswith("+++"):
+        if position is None or _is_diff_header(line):
             continue
         if line == removed:
             return position
