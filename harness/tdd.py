@@ -124,9 +124,9 @@ def _tests_pass(container: str) -> bool:
     return _make(container, "tests").returncode == 0
 
 
-def _acceptance_node(criterion):
-    """Return the pytest node of the verify command, or None."""
-    return next((part for part in criterion.verify.split() if "::" in part), None)
+def _pytest_node(command: str):
+    """Return the pytest node of a command, or None."""
+    return next((part for part in command.split() if "::" in part), None)
 
 
 def _acceptance_failed(container: str, criterion) -> bool:
@@ -139,7 +139,7 @@ def _excluded_node(container: str, criterion):
     """Return the node to exclude from mutation, or None when it passes."""
     if not _acceptance_failed(container, criterion):
         return None
-    node = _acceptance_node(criterion)
+    node = _pytest_node(criterion.verify)
     if node is None:
         _abort(
             "Error: unsupported acceptance runner for the mutation exclusion."
@@ -149,7 +149,7 @@ def _excluded_node(container: str, criterion):
 
 def _excluded_nodes(report) -> list:
     """Return the node of every failed criterion, without repeats."""
-    nodes = map(_acceptance_node, report.failed_criteria)
+    nodes = (_pytest_node(criterion.verify) for criterion in report.failed_criteria)
     return list(dict.fromkeys(nodes))
 
 
