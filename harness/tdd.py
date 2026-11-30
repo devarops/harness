@@ -52,7 +52,7 @@ def _preflight(root: Path) -> None:
         _abort("Error: the score prompt is missing.")
     if not _has_mutants_target(root):
         _abort("Error: the mutants target is missing.")
-    if not _mutants_pass(_container(root)):
+    if not _mutation_clean(_container(root)):
         _abort("Error: mutants survive before the first pass.")
     if git.changed_paths(root):
         _abort("Error: the working tree is not clean.")
@@ -166,7 +166,7 @@ def _survivor_count(output: str) -> int:
     )
 
 
-def _mutants_pass(container: str, node=None) -> bool:
+def _mutation_clean(container: str, node=None) -> bool:
     """Return whether make mutants reports no surviving mutant."""
     arguments = [f"ACTIVE={node}"] if node else []
     completed = _make(container, "mutants", *arguments)
@@ -239,12 +239,12 @@ def _mutation_gate(
     """Reset the cycle and return the streak, or zero when it is kept."""
     container = _container(root)
     node = _excluded_node(container, criterion)
-    if _mutants_pass(container, node):
+    if _mutation_clean(container, node):
         return 0
     streak += 1
     _announce(root, f"--- TDD Mutants survived {streak} of {max_passes} ---")
     _reset_cycle(root, base)
-    if not _mutants_pass(container, node):
+    if not _mutation_clean(container, node):
         _abort("Error: make mutants fails after the reset.")
     if streak == max_passes:
         _abort(
