@@ -29,7 +29,7 @@ class Report:
     @property
     def failed_criteria(self) -> list:
         """Return the criteria qed reports as failed."""
-        return [criterion for _, criterion in self._criteria(_FAILED)]
+        return [criterion for _, criterion in self._criteria_with_result(_FAILED)]
 
     @property
     def skipped(self) -> list:
@@ -40,7 +40,7 @@ class Report:
         """Return whether the criterion passed."""
         return self.results[spec.name][spec.criteria.index(criterion)] == _PASSED
 
-    def _criteria(self, result: str) -> list:
+    def _criteria_with_result(self, result: str) -> list:
         """Return the spec name and criterion for each criterion with this result."""
         return [
             (name, criterion)
@@ -53,7 +53,7 @@ class Report:
         """Return the spec name and description of each criterion with this result."""
         return [
             (name, criterion.description)
-            for name, criterion in self._criteria(result)
+            for name, criterion in self._criteria_with_result(result)
         ]
 
 
