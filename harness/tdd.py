@@ -295,9 +295,7 @@ def _refactor(root: Path, max_passes: int, model) -> None:
         if _is_worse(before_median, after_median):
             _undo_refactor(root)
             return
-        if _is_equal(before_median, after_median):
-            return
-        if _is_unmeasured(before_median, after_median):
+        if _refactor_stops(before_median, after_median):
             return
         head = moved
 
@@ -319,6 +317,11 @@ def _is_equal(before, after) -> bool:
 def _is_unmeasured(before, after) -> bool:
     """Return whether either median is missing."""
     return before is None or after is None
+
+
+def _refactor_stops(before, after) -> bool:
+    """Return whether the medians end the refactor loop."""
+    return _is_equal(before, after) or _is_unmeasured(before, after)
 
 
 def _score_attempt(root: Path, before: str, after: str, files: list, model) -> tuple:
