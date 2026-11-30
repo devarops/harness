@@ -48,7 +48,7 @@ def _preflight(root: Path) -> None:
     if not _declares_interface(root):
         _abort(f"Error: AGENTS.md must declare the {_INTERFACE_PHRASE}.")
     if not _ignores_log(root):
-        _abort("Error: .gitignore must ignore harness.log.")
+        _abort(f"Error: .gitignore must ignore {_LOG_NAME}.")
     if not _ignores_counts(root):
         _abort("Error: .gitignore must ignore the score count files.")
     if not _prompt_exists(_SCORE_PROMPT):
