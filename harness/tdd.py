@@ -397,7 +397,7 @@ def _spec_by_path(root: Path, path: str):
 
 def _skip_owner(spec, diff_text: str, removed_line: str):
     """Return the criterion whose skip line the diff removed."""
-    position = _removed_line_position(diff_text, removed_line)
+    position = _removed_line_number(diff_text, removed_line)
     text = spec.path.read_text().splitlines()
     criterion_number = sum(
         1 for line in text[: position - 1] if line.strip() == _CRITERION_START
@@ -405,7 +405,7 @@ def _skip_owner(spec, diff_text: str, removed_line: str):
     return spec.criteria[criterion_number - 1]
 
 
-def _removed_line_position(diff_text: str, removed_line: str) -> int:
+def _removed_line_number(diff_text: str, removed_line: str) -> int:
     """Return the new-file line number where the removed line sat."""
     position = None
     for line in diff_text.splitlines():
