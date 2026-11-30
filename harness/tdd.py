@@ -36,8 +36,8 @@ def tdd(max_passes: int = 10, model=None) -> None:
     root = Path.cwd()
     _preflight(root)
     _startup_gate(root)
-    for number in range(1, max_passes + 1):
-        complete = _run_pass(root, max_passes, number, model)
+    for pass_number in range(1, max_passes + 1):
+        complete = _run_pass(root, max_passes, pass_number, model)
         if complete:
             return
     _abort(
@@ -72,27 +72,27 @@ def _startup_gate(root: Path) -> None:
         _abort("Error: make verify fails before the first pass.")
 
 
-def _run_pass(root: Path, max_passes: int, number: int, model) -> bool:
+def _run_pass(root: Path, max_passes: int, pass_number: int, model) -> bool:
     """Run acceptance once and refuse a double failure."""
     container = _container(root)
-    result = _acceptance(root, max_passes, number, model)
+    result = _acceptance(root, max_passes, pass_number, model)
     if result.complete:
         return True
     criterion = _activation(root, container, result.output)
     if criterion is None:
         return False
     _acceptance_red(root, model)
-    _inner_loop(root, container, max_passes, number, model, criterion)
+    _inner_loop(root, container, max_passes, pass_number, model, criterion)
     return False
 
 
 def _acceptance(
-    root: Path, max_passes: int, number: int, model
+    root: Path, max_passes: int, pass_number: int, model
 ) -> prompts.PromptResult:
     """Run the acceptance prompt and return its result."""
     return _run_prompt(
         root,
-        f"=== Acceptance cycle {number} of {max_passes} ===",
+        f"=== Acceptance cycle {pass_number} of {max_passes} ===",
         "atdd-acceptance.md",
         model,
     )
@@ -192,7 +192,7 @@ def _mutation_clean(container: str, node=None) -> bool:
 
 
 def _inner_loop(
-    root: Path, container: str, max_passes: int, number: int, model, criterion
+    root: Path, container: str, max_passes: int, pass_number: int, model, criterion
 ) -> None:
     """Run inner cycles until the tests and the verification pass."""
     cycle = 0
@@ -200,21 +200,21 @@ def _inner_loop(
         if _verify_passes(container):
             return
         cycle = _run_until_kept(
-            root, max_passes, number, model, cycle, criterion
+            root, max_passes, pass_number, model, cycle, criterion
         )
         if not _tests_pass(container):
             _abort("Error: make tests fails after the refactor.")
 
 
 def _run_until_kept(
-    root: Path, max_passes: int, number: int, model, cycle: int, criterion
+    root: Path, max_passes: int, pass_number: int, model, cycle: int, criterion
 ) -> int:
     """Run cycles until the gate keeps one and return its number."""
     streak = 0
     while True:
         cycle += 1
         streak = _run_cycle(
-            root, max_passes, number, model, cycle, streak, criterion
+            root, max_passes, pass_number, model, cycle, streak, criterion
         )
         if not streak:
             return cycle
@@ -223,7 +223,7 @@ def _run_until_kept(
 def _run_cycle(
     root: Path,
     max_passes: int,
-    number: int,
+    pass_number: int,
     model,
     cycle: int,
     streak: int,
@@ -231,7 +231,7 @@ def _run_cycle(
 ) -> int:
     """Run one inner cycle and return the streak, or zero when it is kept."""
     base = git.head(root)
-    _announce(root, f"--- TDD cycle {cycle} (ATDD {number}/{max_passes}) ---")
+    _announce(root, f"--- TDD cycle {cycle} (ATDD {pass_number}/{max_passes}) ---")
     _run_prompt(root, "--- TDD Red ---", "afk-red.md", model)
     if _has_production(git.changed_paths(root)):
         _abort("Error: the unit red changed production.")
