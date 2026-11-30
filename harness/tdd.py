@@ -395,9 +395,9 @@ def _spec_by_path(root: Path, path: str):
     return next(item for item in import_specs(root) if item.path == root / path)
 
 
-def _skip_owner(spec, diff_text: str, removed: str):
+def _skip_owner(spec, diff_text: str, removed_line: str):
     """Return the criterion whose skip line the diff removed."""
-    position = _removed_line_position(diff_text, removed)
+    position = _removed_line_position(diff_text, removed_line)
     text = spec.path.read_text().splitlines()
     count = sum(
         1 for line in text[: position - 1] if line.strip() == _CRITERION_START
@@ -405,7 +405,7 @@ def _skip_owner(spec, diff_text: str, removed: str):
     return spec.criteria[count - 1]
 
 
-def _removed_line_position(diff_text: str, removed: str) -> int:
+def _removed_line_position(diff_text: str, removed_line: str) -> int:
     """Return the new-file line number where the removed line sat."""
     position = None
     for line in diff_text.splitlines():
@@ -415,12 +415,12 @@ def _removed_line_position(diff_text: str, removed: str) -> int:
             continue
         if position is None or _is_diff_header(line):
             continue
-        if line == removed:
+        if line == removed_line:
             return position
         if line.startswith("-"):
             continue
         position += 1
-    raise ValueError(f"removed line is missing from the diff: {removed}")
+    raise ValueError(f"removed line is missing from the diff: {removed_line}")
 
 
 def _is_skip_removal(removed_lines: list) -> bool:
