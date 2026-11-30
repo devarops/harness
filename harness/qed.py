@@ -38,7 +38,8 @@ class Report:
 
     def passed(self, spec, criterion) -> bool:
         """Return whether the criterion passed."""
-        return self.results[spec.name][spec.criteria.index(criterion)] == _PASSED
+        spec_results = self.results[spec.name]
+        return spec_results[spec.criteria.index(criterion)] == _PASSED
 
     def _criteria_with_result(self, result: str) -> list:
         """Return the spec name and criterion for each criterion with this result."""
