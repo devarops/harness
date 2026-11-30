@@ -399,10 +399,10 @@ def _skip_owner(spec, diff_text: str, removed_line: str):
     """Return the criterion whose skip line the diff removed."""
     position = _removed_line_position(diff_text, removed_line)
     text = spec.path.read_text().splitlines()
-    count = sum(
+    criterion_number = sum(
         1 for line in text[: position - 1] if line.strip() == _CRITERION_START
     )
-    return spec.criteria[count - 1]
+    return spec.criteria[criterion_number - 1]
 
 
 def _removed_line_position(diff_text: str, removed_line: str) -> int:
