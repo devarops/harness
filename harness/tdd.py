@@ -353,11 +353,7 @@ def _commit_activation(root: Path, report: str) -> tuple:
     if len(changed) != 1 or not changed[0].startswith(_SPEC_DIR):
         _abort("Error: acceptance must change exactly one spec.")
     diff_text = git.diff(root)
-    removed = [
-        line
-        for line in diff_text.splitlines()
-        if line.startswith("-") and not line.startswith("---")
-    ]
+    removed = _removed_lines(diff_text)
     if not _is_skip_removal(removed):
         _abort("Error: acceptance must remove exactly one skip line.")
     spec = next(
@@ -367,6 +363,15 @@ def _commit_activation(root: Path, report: str) -> tuple:
     git.add(root, changed[0])
     git.commit(root, commit.activation_message(criterion, report))
     return spec, criterion
+
+
+def _removed_lines(diff_text: str) -> list:
+    """Return the lines the diff removed, without its file headers."""
+    return [
+        line
+        for line in diff_text.splitlines()
+        if line.startswith("-") and not line.startswith("---")
+    ]
 
 
 def _skip_owner(spec, diff_text: str, removed: str):
