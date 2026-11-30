@@ -49,9 +49,10 @@ def _preflight(root: Path) -> None:
         _abort("Error: no specs/*.spec.toml found at the repository root.")
     if not _declares_interface(root):
         _abort(f"Error: {_AGENTS_FILE} must declare the {_INTERFACE_PHRASE}.")
-    if not _ignores(root, _LOG_NAME):
+    ignore = _gitignore(root)
+    if not _names_in(ignore, _LOG_NAME):
         _abort(f"Error: .gitignore must ignore {_LOG_NAME}.")
-    if not _ignores(root, _BEFORE_COUNTS, _AFTER_COUNTS):
+    if not _names_in(ignore, _BEFORE_COUNTS, _AFTER_COUNTS):
         _abort("Error: .gitignore must ignore the score count files.")
     if not _prompt_exists(_SCORE_PROMPT):
         _abort("Error: the score prompt is missing.")
@@ -496,9 +497,8 @@ def _declares_interface(root: Path) -> bool:
     return agents.is_file() and _INTERFACE_PHRASE in agents.read_text().lower()
 
 
-def _ignores(root: Path, *names: str) -> bool:
-    """Return whether the target gitignore names every given file."""
-    text = _gitignore(root)
+def _names_in(text: str, *names: str) -> bool:
+    """Return whether the text names every given file."""
     return all(name in text for name in names)
 
 
