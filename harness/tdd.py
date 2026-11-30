@@ -158,7 +158,7 @@ def _excluded_nodes(report) -> list:
     return list(dict.fromkeys(nodes))
 
 
-def _survivors(output: str) -> int:
+def _survivor_count(output: str) -> int:
     """Return how many result lines report a surviving mutant."""
     return sum(
         1 for line in output.splitlines() if line.rstrip().endswith(_SURVIVED)
@@ -171,7 +171,7 @@ def _mutants_pass(container: str, node=None) -> bool:
     completed = _make(container, "mutants", *arguments)
     if completed.returncode != 0:
         _abort("Error: the mutation suite could not start.")
-    return _survivors(completed.stdout) == 0
+    return _survivor_count(completed.stdout) == 0
 
 
 def _inner_loop(
