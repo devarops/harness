@@ -19,6 +19,7 @@ _FRAME_INTERVAL = 0.2
 _SCORE_PROMPT = "afk-score.md"
 _BEFORE_COUNTS = "score-before.txt"
 _AFTER_COUNTS = "score-after.txt"
+_SURVIVED = ": survived"
 _CRITERION_START = "[[criteria]]"
 _HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
@@ -160,7 +161,7 @@ def _excluded_nodes(report) -> list:
 def _survivors(output: str) -> int:
     """Return how many result lines report a surviving mutant."""
     return sum(
-        1 for line in output.splitlines() if line.rstrip().endswith(": survived")
+        1 for line in output.splitlines() if line.rstrip().endswith(_SURVIVED)
     )
 
 
