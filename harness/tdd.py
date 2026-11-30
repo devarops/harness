@@ -356,9 +356,7 @@ def _commit_activation(root: Path, report: str) -> tuple:
     removed = _removed_lines(diff_text)
     if not _is_skip_removal(removed):
         _abort("Error: acceptance must remove exactly one skip line.")
-    spec = next(
-        item for item in import_specs(root) if item.path == root / changed[0]
-    )
+    spec = _spec_by_path(root, changed[0])
     criterion = _skip_owner(spec, diff_text, removed[0])
     git.add(root, changed[0])
     git.commit(root, commit.activation_message(criterion, report))
@@ -372,6 +370,11 @@ def _removed_lines(diff_text: str) -> list:
         for line in diff_text.splitlines()
         if line.startswith("-") and not line.startswith("---")
     ]
+
+
+def _spec_by_path(root: Path, path: str):
+    """Return the spec the changed path names."""
+    return next(item for item in import_specs(root) if item.path == root / path)
 
 
 def _skip_owner(spec, diff_text: str, removed: str):
