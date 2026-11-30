@@ -51,7 +51,7 @@ def _preflight(root: Path) -> None:
         _abort("Error: .gitignore must ignore harness.log.")
     if not _ignores_counts(root):
         _abort("Error: .gitignore must ignore the score count files.")
-    if not _has_score_prompt():
+    if not _prompt_exists(_SCORE_PROMPT):
         _abort("Error: the score prompt is missing.")
     if not _has_mutants_target(root):
         _abort("Error: the mutants target is missing.")
@@ -495,11 +495,6 @@ def _ignores_counts(root: Path) -> bool:
     """Return whether the target gitignore names both count files."""
     text = _gitignore(root)
     return _BEFORE_COUNTS in text and _AFTER_COUNTS in text
-
-
-def _has_score_prompt() -> bool:
-    """Return whether the score prompt exists."""
-    return _prompt_exists(_SCORE_PROMPT)
 
 
 def _prompt_exists(name: str) -> bool:
