@@ -29,6 +29,8 @@ class Spec:
     criteria: list = field(default_factory=list)
 
 
+_NAME = "name"
+_CRITERIA = "criteria"
 _DESCRIPTION = "description"
 _VERIFY = "verify"
 _RUN = "run"
@@ -74,10 +76,10 @@ def _spec_paths(root):
 def _import_spec(path):
     """Return the spec declared in a TOML file."""
     data = tomllib.loads(path.read_text())
-    criteria = data.get("criteria", [])
+    criteria = data.get(_CRITERIA, [])
     _check_required_fields(criteria, path)
     parsed_criteria = [_parse_criterion(item) for item in criteria]
-    return Spec(path, data["name"], parsed_criteria)
+    return Spec(path, data[_NAME], parsed_criteria)
 
 
 def _parse_criterion(item):
