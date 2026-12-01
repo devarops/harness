@@ -56,7 +56,7 @@ def _preflight(root: Path) -> None:
     """Refuse a target that cannot run."""
     _check_inputs(root)
     _check_mutation(root)
-    _check_tree(root)
+    _check_working_tree(root)
 
 
 def _check_inputs(root: Path) -> None:
@@ -83,7 +83,7 @@ def _check_mutation(root: Path) -> None:
         _abort("Error: mutants survive before the first pass.")
 
 
-def _check_tree(root: Path) -> None:
+def _check_working_tree(root: Path) -> None:
     """Refuse a target whose working tree is not clean."""
     if git.changed_paths(root):
         _abort("Error: the working tree is not clean.")
