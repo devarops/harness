@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Optional
 
 _PI_COMMAND = ("pi", "--no-session", "--print")
+_MODELS_FLAG = "--models"
 _FAILURE_EXIT_CODE = 1
 _COMPLETE_MARKER = "<promise>COMPLETE</promise>"
 _FAILURE_PATTERN = r"<error>FAIL: (.*?)</error>"
@@ -33,7 +34,7 @@ def _run_pi(prompt: str, model: Optional[str]) -> subprocess.CompletedProcess:
     """
     pi_command = [*_PI_COMMAND]
     if model:
-        pi_command.extend(["--models", model])
+        pi_command.extend([_MODELS_FLAG, model])
     pi_command.append(prompt)
     return subprocess.run(pi_command, capture_output=True, text=True)
 
