@@ -176,7 +176,8 @@ def _unique_pytest_nodes(criteria) -> list:
 
 def _excluded_nodes(report) -> list:
     """Return the node of every failed criterion, without repeats."""
-    return _unique_pytest_nodes(report.failed_criteria)
+    nodes = (_required_node(criterion.verify) for criterion in report.failed_criteria)
+    return list(dict.fromkeys(nodes))
 
 
 def _is_survivor_line(line: str) -> bool:
