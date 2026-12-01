@@ -456,9 +456,14 @@ def _has_test(paths: list) -> bool:
     return any(_is_test(path) for path in paths)
 
 
+def _is_fixture(path: str) -> bool:
+    """Return whether the path is a fixture."""
+    return path.startswith(_FIXTURE_DIR)
+
+
 def _has_fixture(paths: list) -> bool:
     """Return whether any path is a fixture."""
-    return any(path.startswith(_FIXTURE_DIR) for path in paths)
+    return any(_is_fixture(path) for path in paths)
 
 
 def _added_production(root: Path, head: str) -> bool:
