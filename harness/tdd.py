@@ -168,12 +168,6 @@ def _excluded_node(container: str, criterion):
     return _required_node(command)
 
 
-def _unique_pytest_nodes(criteria) -> list:
-    """Return the pytest node of each criterion, without repeats."""
-    nodes = (_pytest_node(criterion.verify) for criterion in criteria)
-    return list(dict.fromkeys(nodes))
-
-
 def _excluded_nodes(report) -> list:
     """Return the node of every failed criterion, without repeats."""
     nodes = (_required_node(criterion.verify) for criterion in report.failed_criteria)
