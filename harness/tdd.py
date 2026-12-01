@@ -54,12 +54,12 @@ def tdd(max_passes: int = 10, model=None) -> None:
 
 def _preflight(root: Path) -> None:
     """Refuse a target that cannot run."""
-    _check_inputs(root)
+    _check_target_inputs(root)
     _check_mutation_suite(root)
     _check_working_tree(root)
 
 
-def _check_inputs(root: Path) -> None:
+def _check_target_inputs(root: Path) -> None:
     """Refuse a target whose inputs cannot support the loop."""
     if not is_spec_present(root):
         _abort("Error: no specs/*.spec.toml found at the repository root.")
