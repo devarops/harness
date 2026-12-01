@@ -166,15 +166,15 @@ def _required_pytest_node(command: str):
     return node
 
 
-def _verify_fails(container: str, command: str) -> bool:
-    """Return whether a verify command fails."""
+def _command_fails(container: str, command: str) -> bool:
+    """Return whether a shell command fails in the container."""
     return docker.run(container, [*_SHELL, command], docker.WORKDIR).returncode != 0
 
 
 def _failing_criterion_node(container: str, criterion):
     """Return the node of a criterion whose verify fails, or None."""
     command = criterion.verify
-    if not _verify_fails(container, command):
+    if not _command_fails(container, command):
         return None
     return _required_pytest_node(command)
 
