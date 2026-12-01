@@ -55,7 +55,7 @@ def tdd(max_passes: int = 10, model=None) -> None:
 def _preflight(root: Path) -> None:
     """Refuse a target that cannot run."""
     _check_inputs(root)
-    _check_mutation(root)
+    _check_mutation_suite(root)
     _check_working_tree(root)
 
 
@@ -74,7 +74,7 @@ def _check_inputs(root: Path) -> None:
         _abort("Error: the score prompt is missing.")
 
 
-def _check_mutation(root: Path) -> None:
+def _check_mutation_suite(root: Path) -> None:
     """Refuse a target whose mutation suite cannot judge mutants."""
     container = _container(root)
     if not _has_mutants_target(container):
