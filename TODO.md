@@ -2,7 +2,7 @@
 
 See `DESIGN.md` for the agreed design of the `harness tdd` loop.
 
-- [*] Collect every failed criterion's pytest node.
+- [x] Collect every failed criterion's pytest node.
       Test: a qed report with two failed criteria yields both nodes, deduplicated; a failed criterion without a pytest node aborts; `make tests` passes.
 
 - [ ] Pass the exclusion set to make mutants.
