@@ -171,8 +171,8 @@ def _active_excluded_node(container: str, criterion):
 def _excluded_nodes(report) -> list:
     """Return the node of every failed criterion, without repeats."""
     criteria = report.failed_criteria
-    nodes = (_required_pytest_node(criterion.verify) for criterion in criteria)
-    return list(dict.fromkeys(nodes))
+    required_nodes = (_required_pytest_node(criterion.verify) for criterion in criteria)
+    return list(dict.fromkeys(required_nodes))
 
 
 def _is_survivor_line(line: str) -> bool:
