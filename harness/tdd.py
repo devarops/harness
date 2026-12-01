@@ -170,7 +170,8 @@ def _active_excluded_node(container: str, criterion):
 
 def _excluded_nodes(report) -> list:
     """Return the node of every failed criterion, without repeats."""
-    nodes = (_required_pytest_node(criterion.verify) for criterion in report.failed_criteria)
+    criteria = report.failed_criteria
+    nodes = (_required_pytest_node(criterion.verify) for criterion in criteria)
     return list(dict.fromkeys(nodes))
 
 
