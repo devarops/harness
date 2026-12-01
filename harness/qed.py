@@ -78,7 +78,7 @@ def _parse_payload(output: str):
     return payload
 
 
-def _check_criterion(reported, criterion, spec_name: str) -> None:
+def _check_reported_criterion(reported, criterion, spec_name: str) -> None:
     """Reject a reported criterion that does not match its TOML criterion."""
     if not isinstance(reported, dict):
         raise ValueError(f"criterion entry without fields in {spec_name}")
@@ -100,7 +100,7 @@ def _checked_results(criteria: list, spec) -> list:
     if len(criteria) != len(spec.criteria):
         raise ValueError(f"criterion count mismatch for {spec.name}")
     for reported, criterion in zip(criteria, spec.criteria):
-        _check_criterion(reported, criterion, spec.name)
+        _check_reported_criterion(reported, criterion, spec.name)
     return [reported[_RESULT] for reported in criteria]
 
 
