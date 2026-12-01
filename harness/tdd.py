@@ -543,8 +543,7 @@ def _prompt_exists(name: str) -> bool:
 
 def _has_mutants_target(container: str) -> bool:
     """Return whether make can dry-run the mutants target."""
-    command = [_MAKE, "--dry-run", "mutants"]
-    return docker.run(container, command, docker.WORKDIR).returncode == 0
+    return _run_make(container, "--dry-run", "mutants").returncode == 0
 
 
 def _container(root: Path) -> str:
