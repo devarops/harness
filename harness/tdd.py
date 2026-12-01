@@ -11,6 +11,8 @@ from harness import commit, docker, git, log, prompts, qed, scoring
 from harness.spec import import_specs, is_spec_present
 
 _SPEC_DIR = "specs/"
+_TEST_DIRS = ("tests/", "spec/")
+_FIXTURE_DIR = "tests/data/"
 _AGENTS_FILE = "AGENTS.md"
 _GITIGNORE = ".gitignore"
 _INTERFACE_PHRASE = "public interface"
@@ -431,7 +433,7 @@ def _removes_one_skip(removed_lines: list) -> bool:
 
 def _is_test(path: str) -> bool:
     """Return whether the path is a test."""
-    return path.startswith("tests/") or path.startswith("spec/")
+    return path.startswith(_TEST_DIRS)
 
 
 def _has_test(paths: list) -> bool:
@@ -441,7 +443,7 @@ def _has_test(paths: list) -> bool:
 
 def _has_fixture(paths: list) -> bool:
     """Return whether any path is a fixture."""
-    return any(path.startswith("tests/data/") for path in paths)
+    return any(path.startswith(_FIXTURE_DIR) for path in paths)
 
 
 def _added_production(root: Path, head: str) -> bool:
