@@ -54,6 +54,14 @@ def tdd(max_passes: int = 10, model=None) -> None:
 
 def _preflight(root: Path) -> None:
     """Refuse a target that cannot run."""
+    _check_files(root)
+    _check_mutation(root)
+    if git.changed_paths(root):
+        _abort("Error: the working tree is not clean.")
+
+
+def _check_files(root: Path) -> None:
+    """Refuse a target whose files cannot support the loop."""
     if not is_spec_present(root):
         _abort("Error: no specs/*.spec.toml found at the repository root.")
     if not _declares_interface(root):
@@ -65,13 +73,15 @@ def _preflight(root: Path) -> None:
         _abort(f"Error: {_GITIGNORE} must ignore the score count files.")
     if not _prompt_exists(_SCORE_PROMPT):
         _abort("Error: the score prompt is missing.")
+
+
+def _check_mutation(root: Path) -> None:
+    """Refuse a target whose mutation suite cannot judge mutants."""
     container = _container(root)
     if not _has_mutants_target(container):
         _abort("Error: the mutants target is missing.")
     if not _mutation_clean(container):
         _abort("Error: mutants survive before the first pass.")
-    if git.changed_paths(root):
-        _abort("Error: the working tree is not clean.")
 
 
 def _startup_gate(root: Path) -> None:
