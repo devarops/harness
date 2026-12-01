@@ -10,6 +10,7 @@ _COMMIT_COMMAND = ("git", "commit", "--message")
 _HEAD_COMMAND = ("git", "rev-parse", "--short", "HEAD")
 _COMMIT_PATHS_COMMAND = ("git", "show", "--name-only", "--format=", "HEAD")
 _RESET_COMMAND = ("git", "reset", "--hard")
+_PREVIOUS_COMMIT = "HEAD~1"
 _CLEAN_COMMAND = ("git", "clean", "--force", "-d")
 _FAILURE_EXIT_CODE = 1
 _STATUS_PREFIX_LENGTH = 3
@@ -116,7 +117,7 @@ def head(root: Path) -> str:
     return _run(root, _HEAD_COMMAND).strip()
 
 
-def reset(root: Path, commit: str = "HEAD~1") -> None:
+def reset(root: Path, commit: str = _PREVIOUS_COMMIT) -> None:
     """Reset the repository to a commit.
 
     Args:
