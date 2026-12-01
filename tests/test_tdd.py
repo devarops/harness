@@ -4079,6 +4079,23 @@ def test_tdd_deduplicates_the_excluded_nodes():
     assert _excluded_nodes(report) == ["tests/test_a.py::test_a"]
 
 
+def test_tdd_exclusion_set_refuses_a_criterion_without_a_node():
+    from pathlib import Path
+
+    from harness import qed, spec
+    from harness.tdd import _excluded_nodes
+
+    alpha = spec.Spec(
+        Path("specs/alpha.spec.toml"),
+        "alpha",
+        [spec.Criterion("A", "shellspec spec/a.sh")],
+    )
+    report = qed.Report({"alpha": alpha}, {"alpha": ["failed"]})
+
+    with pytest.raises(SystemExit):
+        _excluded_nodes(report)
+
+
 def test_tdd_counts_survivors_in_the_mutation_results(
     tmp_path, monkeypatch
 ):
