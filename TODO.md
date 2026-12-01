@@ -19,3 +19,15 @@ See `DESIGN.md` for the agreed design of the `harness tdd` loop.
 
 - [ ] Report a red baseline apart from a tool failure.
       Test: a nonzero run whose output contains `Failed to run clean test` reports a red baseline; any other nonzero run reports a tool failure; `make tests` passes.
+
+- [ ] Score the refactor with make score.
+      Test: the refactor loop runs `make score` once for the before commit and once for the after commit with the touched files; `make tests` passes.
+
+- [ ] Abort when make score cannot score.
+      Test: a nonzero `make score` exit and an output without a `<score>` marker each abort the run; `make tests` passes.
+
+- [ ] Check make score in preflight.
+      Test: preflight runs `make --dry-run score` and aborts when it fails; `make tests` passes.
+
+- [ ] Drop the score prompt, the median, and the count files.
+      Test: preflight does not require the score prompt or the count files in `.gitignore`; the refactor writes no count file; `make tests` passes.

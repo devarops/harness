@@ -21,11 +21,12 @@ A conforming target repository provides:
 - An `AGENTS.md` with a public-interface heading or label that declares one interface.
 - Acceptance tests written through that interface.
 - A running development container named `<repo>_dev` with qed and the test tools, where `make verify` runs the acceptance suite, `make tests` runs the unit suite, and `make mutants` runs the mutation tool and its results command. `make mutants` exits zero when the run completed, with or without survivors, and nonzero when the run could not start, including a red baseline. It honors an optional `EXCLUDE` make variable, a space-separated list of pytest nodes, by deselecting each node. The mutation baseline keeps the acceptance suite; the exclusion removes only the listed tests. The recipe expands the list with `$(foreach node,$(EXCLUDE),--deselect $(node))`.
+- `make score COMMIT=<sha> FILES="<path> <path>"` runs the scoring tool in the container and prints `<score>N</score>`, the number of maintainability weaknesses in those files at that commit. The tool is a separate repository, installed in the development image as the target installs pytest, mutmut, and the formatters; harness neither ships it nor implements its language rules. A listed path absent at that commit is skipped. The command exits nonzero when it cannot score.
 - The target's test command ignores the mutation tool's working copy, such as `pytest --ignore=mutants`.
 - Every acceptance test is named by a criterion's verify command, and a skipped criterion has no failing test, so qed's failed criteria are the complete set of failing acceptance tests.
 - The prompt files in `~/.config/opencode/commands/`, used unchanged.
 - Tests under `tests/` (pytest or testthat) or `spec/` (ShellSpec), and fixtures under `tests/data/`; everything outside those paths is production, except `specs/` and `AGENTS.md`.
-- A clean working tree, and a `.gitignore` that ignores `harness.log` and the two refactor count files.
+- A clean working tree, and a `.gitignore` that ignores `harness.log`.
 
 Harness requires `pi` on the host and `qed` in the development container.
 
@@ -80,9 +81,10 @@ A clean gate starts the scored refactor loop:
 
 - `afk-refactor` runs. A run that commits nothing ends the loop.
 - The touched files are the paths from the pre-refactor commit to the new one.
-- Harness clears the before and after count files and scores both commits three times each, with the commit and the file list appended to the prompt text. Each run prints `<score>N</score>`; harness keeps the valid integers and appends them to the version's count file.
-- Each version's count is the median of its file.
-- A lower after median keeps the refactor and starts another attempt. An equal median keeps it and ends the loop. A higher median resets one commit, checks that the tree is clean, and ends the loop. No valid score keeps the refactor and ends the loop.
+- Harness scores each side once, running `make score COMMIT=<sha> FILES="<paths>"` in the container for the pre-refactor commit and again for the new commit. The scorer is deterministic: a second call on the same commit and files returns the same count, so no median is needed.
+- Each call prints `<score>N</score>`, the number of maintainability weaknesses in those files at that commit, where fewer is better.
+- A nonzero exit or an output without a score is a tool failure and aborts the run; a deterministic scorer that cannot score is not a measurement miss.
+- A lower after score keeps the refactor and starts another attempt. An equal score keeps it and ends the loop. A higher score resets one commit, checks that the tree is clean, and ends the loop.
 - The loop also ends at the pass limit, keeping the last improvement.
 
 After the refactor loop, harness runs `make tests`; a failure aborts. The next iteration verifies: a pass returns to acceptance, and a failure runs another cycle.
@@ -113,7 +115,6 @@ The mutation gate captures the same report. A failed criterion supplies the pyte
 | `afk-fail` | one commit: the unit test and fixtures | the commit adds no production |
 | `afk-green` | one commit: production | the last commit adds no test |
 | `afk-refactor` | zero or one commit: production and tests | the commit adds no fixture; a higher score resets it |
-| `afk-score` | no commit; the counts append to a count file | the prompt prints a `<score>` marker |
 
 The mutation gate owns no prompt and no commit. On survivors it resets to the cycle base and cleans the tree, so the rejected cycle leaves no trace.
 
@@ -127,12 +128,11 @@ The harness commits the activation before it runs the acceptance red. It takes t
 - It captures qed JSON in memory for the capture; no transient file is written.
 - The survivor streak lives in memory for the run; a new run starts it at zero.
 - `harness.log` at the target root is the run log. The target `.gitignore` must ignore it, and preflight aborts otherwise. Harness appends to it.
-- The refactor loop writes two count files at the target root, before and after. The target `.gitignore` must ignore them like `harness.log`; harness clears them for each attempt.
-- The mutation tool's caches stay out of the tree; the target's test command ignores its working copy, a `make mutants` run leaves the working tree clean, and the gate's clean leaves the ignored log and count files.
+- The mutation tool's caches stay out of the tree; the target's test command ignores its working copy, a `make mutants` run leaves the working tree clean, and the gate's clean leaves the ignored log.
 - The specs' `skip` fields are the only durable scheduler state.
 - Git history is the task history. The prompts write commit messages that carry context between sessions.
 
-Every prompt appends one deterministic line and then its output to `harness.log`, except the score runs, which write to the count files and add the two median lines. Every line prints and is logged. The lines are `=== Acceptance cycle 4 of 10 ===`, `=== ATDD Red ===`, `--- TDD cycle 2 (ATDD 4/10) ---`, `--- TDD Red ---`, `--- TDD Fail ---`, `--- TDD Green ---`, `--- TDD Refactor 3 of 10 ---`, `--- TDD Mutants survived 2 of 10 ---`, `--- TDD Median weakness count before 4 ---`, and `--- TDD Median weakness count after 2 ---`. A counter line announces each change of its counter and also serves as that prompt's line. The style follows the loop: heavy for ATDD and light for TDD.
+Every prompt appends one deterministic line and then its output to `harness.log`; the refactor loop adds the two weakness-count lines. Every line prints and is logged. The lines are `=== Acceptance cycle 4 of 10 ===`, `=== ATDD Red ===`, `--- TDD cycle 2 (ATDD 4/10) ---`, `--- TDD Red ---`, `--- TDD Fail ---`, `--- TDD Green ---`, `--- TDD Refactor 3 of 10 ---`, `--- TDD Mutants survived 2 of 10 ---`, `--- TDD Weakness count before 4 ---`, and `--- TDD Weakness count after 2 ---`. A counter line announces each change of its counter and also serves as that prompt's line. The style follows the loop: heavy for ATDD and light for TDD.
 
 ## Protected input
 
@@ -151,9 +151,8 @@ The prompts live in `~/.config/opencode/commands/` and are read at runtime:
 - `afk-fail.md`
 - `afk-green.md`
 - `afk-refactor.md`
-- `afk-score.md`
 
-The prompts are used unchanged. Harness invokes `pi [--models MODEL] --no-session --print` for each prompt. The score prompt receives the commit and the file list appended to its text. The prompts do not share a session. Commit messages carry the context. Harness aborts on an `<error>FAIL` marker or a non-zero `pi` exit, detects the `<promise>COMPLETE</promise>` marker, and extracts `<score>N</score>` from the score prompt. The prompts' reports stay prose: harness uses them as log and commit bodies, never for routing, except the score marker that the refactor loop reads.
+The prompts are used unchanged. Harness invokes `pi [--models MODEL] --no-session --print` for each prompt. The prompts do not share a session. Commit messages carry the context. Harness aborts on an `<error>FAIL` marker or a non-zero `pi` exit, and detects the `<promise>COMPLETE</promise>` marker. The prompts' reports stay prose: harness uses them as log and commit bodies, never for routing.
 
 ## Python modules
 
@@ -161,7 +160,7 @@ The prompts are used unchanged. Harness invokes `pi [--models MODEL] --no-sessio
 
 - `tdd.py`: the loop, the gates, the path checks, preflight, the pass limit, the mutation gate, and the scored refactor loop.
 - `prompts.py`: run a prompt, capture output, detect the failure and completion markers.
-- `scoring.py`: run `afk-score`, extract the `<score>` marker, keep the valid runs, write the count files, and compare the medians.
+- `scoring.py`: run `make score` for a commit and a file list, extract the `<score>` marker, and return the count.
 - `docker.py`: run commands in `<repo>_dev`.
 - `qed.py`: run `qed verify specs --json`, parse it, and map specs by name and criteria by index.
 - `spec.py`: read the top-level TOML specs and their criteria; reject duplicate names and malformed criteria.
@@ -175,9 +174,9 @@ Before the first pass, harness checks:
 
 - At least one top-level `specs/*.spec.toml` exists.
 - `AGENTS.md` declares the public interface.
-- The target `.gitignore` names `harness.log` and the two count files.
-- The score prompt file exists.
-- `make --dry-run mutants` succeeds in the container, and then `make mutants` exits zero and reports no surviving mutant in its results.
+- The target `.gitignore` names `harness.log`.
+- `make --dry-run mutants` and `make --dry-run score` succeed in the container.
+- Then `make mutants` exits zero and reports no surviving mutant in its results.
 - The working tree is clean.
 
 The container is inspected when a command first runs, and `pi` is required on the host.
@@ -206,10 +205,9 @@ That structure is harness's reason to exist.
 - git status, working-tree and commit diffs, commits, reset, and activation commits;
 - the path checks for each phase;
 - the startup gate, the post-activation criterion check, the first inner verification, the cycle's tests gate, and the repeat until verification passes;
-- the score protocol: `<score>` extraction, invalid runs, the count files, and the median;
-- the scored refactor loop: the four median outcomes and the pass limit;
+- the score protocol: one `make score` call per side, `<score>` extraction, and a tool failure aborting the run;
+- the scored refactor loop: the three score outcomes and the pass limit;
 - the mutation gate: the qed capture, the exclusion of every failed criterion, the refusal when the active criterion is green and another fails, the non-pytest refusal, the results parsing, timeouts ignored, a red baseline and a tool failure, a clean run, a survivor reset, the recheck with a recomputed set, and the streak limit;
-- the preflight for the mutants dry run and real run, the score prompt, and the count files;
-- the log lines.
+- the preflight for the mutants and score dry runs, the mutants real run, and the log lines.
 
-Loop tests use a fake `pi` and a fake development container. They do not require Docker. Loop tests assert which prompts ran and in what order, and the counts only where the count is the behavior under test.
+Loop tests use a fake `pi` and a fake development container. They do not require Docker. Loop tests assert which prompts ran and in what order, and the scores only where the score is the behavior under test.
