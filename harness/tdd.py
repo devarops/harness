@@ -145,7 +145,7 @@ def _pytest_node(command: str):
     return next((part for part in command.split() if _NODE_SEPARATOR in part), None)
 
 
-def _required_node(command: str):
+def _required_pytest_node(command: str):
     """Return the pytest node of a command, or abort when it has none."""
     node = _pytest_node(command)
     if node is None:
@@ -165,12 +165,12 @@ def _active_excluded_node(container: str, criterion):
     command = criterion.verify
     if not _verify_fails(container, command):
         return None
-    return _required_node(command)
+    return _required_pytest_node(command)
 
 
 def _excluded_nodes(report) -> list:
     """Return the node of every failed criterion, without repeats."""
-    nodes = (_required_node(criterion.verify) for criterion in report.failed_criteria)
+    nodes = (_required_pytest_node(criterion.verify) for criterion in report.failed_criteria)
     return list(dict.fromkeys(nodes))
 
 
