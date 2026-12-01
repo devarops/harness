@@ -9,6 +9,13 @@ _FAILURE_EXIT_CODE = 1
 WORKDIR = Path("/workdir")
 
 
+def _require_container(container: str) -> None:
+    """Stop when the development container is missing."""
+    inspected = subprocess.run([*_INSPECT_COMMAND, container], capture_output=True)
+    if inspected.returncode != 0:
+        raise SystemExit(_FAILURE_EXIT_CODE)
+
+
 def run(container: str, command: list[str], workdir: Path) -> subprocess.CompletedProcess:
     """Run a command in the development container.
 
@@ -23,9 +30,7 @@ def run(container: str, command: list[str], workdir: Path) -> subprocess.Complet
     Raises:
         SystemExit: If the container is missing.
     """
-    inspected = subprocess.run([*_INSPECT_COMMAND, container], capture_output=True)
-    if inspected.returncode != 0:
-        raise SystemExit(_FAILURE_EXIT_CODE)
+    _require_container(container)
     return subprocess.run(
         [*_EXEC_COMMAND, str(workdir), container, *command],
         capture_output=True,
