@@ -91,7 +91,7 @@ def _check_criterion(reported, criterion, spec_name: str) -> None:
         raise ValueError(f"unknown criterion result in {spec_name}: {result}")
 
 
-def _check_criteria(criteria: list, spec) -> list:
+def _checked_results(criteria: list, spec) -> list:
     """Reject reported criteria that do not match the TOML spec.
 
     Returns:
@@ -115,7 +115,7 @@ def _resolve_entry(entry: dict, specs_by_name: dict) -> tuple:
     if not isinstance(criteria, list):
         raise ValueError(f"entry without a criteria list: {entry}")
     spec = specs_by_name[name]
-    return spec, _check_criteria(criteria, spec)
+    return spec, _checked_results(criteria, spec)
 
 
 def _map_specs(entries: list, specs: list) -> tuple:
