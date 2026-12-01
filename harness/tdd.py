@@ -171,8 +171,8 @@ def _verify_fails(container: str, command: str) -> bool:
     return docker.run(container, [*_SHELL, command], docker.WORKDIR).returncode != 0
 
 
-def _active_excluded_node(container: str, criterion):
-    """Return the node to exclude from mutation, or None when it passes."""
+def _failing_criterion_node(container: str, criterion):
+    """Return the node of a criterion whose verify fails, or None."""
     command = criterion.verify
     if not _verify_fails(container, command):
         return None
@@ -268,7 +268,7 @@ def _mutation_gate(
 ) -> int:
     """Reset the cycle and return the streak, or zero when it is kept."""
     container = _container(root)
-    node = _active_excluded_node(container, criterion)
+    node = _failing_criterion_node(container, criterion)
     if _mutation_clean(container, node):
         return 0
     streak += 1
