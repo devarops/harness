@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-_LOG_NAME = "harness.log"
+LOG_NAME = "harness.log"
 
 
 def append(root: Path, line: str) -> None:
@@ -12,5 +12,5 @@ def append(root: Path, line: str) -> None:
         root: The repository root.
         line: The line to append.
     """
-    with (root / _LOG_NAME).open("a") as log:
+    with (root / LOG_NAME).open("a") as log:
         log.write(f"{line}\n")

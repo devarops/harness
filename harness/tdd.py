@@ -10,7 +10,6 @@ from pathlib import Path
 from harness import commit, docker, git, log, prompts, qed, scoring
 from harness.spec import import_specs, is_spec_present
 
-_LOG_NAME = "harness.log"
 _SPEC_DIR = "specs/"
 _AGENTS_FILE = "AGENTS.md"
 _GITIGNORE = ".gitignore"
@@ -58,8 +57,8 @@ def _preflight(root: Path) -> None:
     if not _declares_interface(root):
         _abort(f"Error: {_AGENTS_FILE} must declare the {_INTERFACE_PHRASE}.")
     ignore = _gitignore(root)
-    if not _contains_all(ignore, _LOG_NAME):
-        _abort(f"Error: {_GITIGNORE} must ignore {_LOG_NAME}.")
+    if not _contains_all(ignore, log.LOG_NAME):
+        _abort(f"Error: {_GITIGNORE} must ignore {log.LOG_NAME}.")
     if not _contains_all(ignore, _BEFORE_COUNTS, _AFTER_COUNTS):
         _abort(f"Error: {_GITIGNORE} must ignore the score count files.")
     if not _prompt_exists(_SCORE_PROMPT):
