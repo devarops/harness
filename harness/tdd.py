@@ -20,7 +20,8 @@ _PROMPT_DIR = Path.home() / ".config" / "opencode" / "commands"
 _CONTAINER_SUFFIX = "_dev"
 _SHELL = ("sh", "-c")
 _MAKE = "make"
-_FRAMES = "|/-\\"
+_INITIAL_FRAME = "|"
+_SPINNING_FRAMES = "/-\\"
 _FRAME_INTERVAL = 0.2
 _ACCEPTANCE_PROMPT = "atdd-acceptance.md"
 _ACCEPTANCE_RED_PROMPT = "atdd-red.md"
@@ -484,7 +485,7 @@ def _announce(root: Path, line: str) -> None:
 
 def _spin_frames(stop: threading.Event) -> None:
     """Print the waiting frames until the stop event is set."""
-    for frame in itertools.cycle(_FRAMES[1:]):
+    for frame in itertools.cycle(_SPINNING_FRAMES):
         if stop.wait(_FRAME_INTERVAL):
             return
         print(f"\r{frame}", end="", flush=True)
@@ -497,7 +498,7 @@ def _waiting():
         yield
         return
     stop = threading.Event()
-    print(f"\r{_FRAMES[0]}", end="", flush=True)
+    print(f"\r{_INITIAL_FRAME}", end="", flush=True)
     thread = threading.Thread(target=_spin_frames, args=(stop,), daemon=True)
     thread.start()
     try:
