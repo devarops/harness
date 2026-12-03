@@ -206,12 +206,17 @@ def _mutation_scope(container: str, criterion) -> list:
     return _excluded_mutation_variables(_failing_criterion_nodes(container, criterion))
 
 
-def _mutation_clean(container: str, variables=()) -> bool:
-    """Return whether make mutants with the variables reports no survivor."""
+def _mutation_output(container: str, variables=()) -> str:
+    """Return the mutation results, or abort when the suite cannot start."""
     completed = _run_make(container, "mutants", *variables)
     if completed.returncode != 0:
         _abort("Error: the mutation suite could not start.")
-    return _survivor_count(completed.stdout) == 0
+    return completed.stdout
+
+
+def _mutation_clean(container: str, variables=()) -> bool:
+    """Return whether make mutants with the variables reports no survivor."""
+    return _survivor_count(_mutation_output(container, variables)) == 0
 
 
 def _inner_loop(
