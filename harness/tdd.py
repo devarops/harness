@@ -70,29 +70,39 @@ def _check_target_inputs(root: Path) -> None:
 
 def _check_spec_present(root: Path) -> None:
     """Refuse a target without a top-level spec."""
-    if not is_spec_present(root):
-        _abort("Error: no specs/*.spec.toml found at the repository root.")
+    _refuse_when(
+        not is_spec_present(root),
+        "Error: no specs/*.spec.toml found at the repository root.",
+    )
 
 
 def _check_interface(root: Path) -> None:
     """Refuse a target whose AGENTS.md does not name its public interface."""
-    if not _declares_interface(root):
-        _abort(f"Error: {_AGENTS_FILE} must declare the {_INTERFACE_PHRASE}.")
+    _refuse_when(
+        not _declares_interface(root),
+        f"Error: {_AGENTS_FILE} must declare the {_INTERFACE_PHRASE}.",
+    )
 
 
 def _check_score_prompt() -> None:
     """Refuse a target without the score prompt."""
-    if not _prompt_exists(_SCORE_PROMPT):
-        _abort("Error: the score prompt is missing.")
+    _refuse_when(
+        not _prompt_exists(_SCORE_PROMPT),
+        "Error: the score prompt is missing.",
+    )
 
 
 def _check_gitignore(root: Path) -> None:
     """Refuse a gitignore that does not hide the loop's files."""
     gitignore = _gitignore(root)
-    if not _contains_all(gitignore, log.LOG_NAME):
-        _abort(f"Error: {_GITIGNORE} must ignore {log.LOG_NAME}.")
-    if not _contains_all(gitignore, _BEFORE_COUNTS, _AFTER_COUNTS):
-        _abort(f"Error: {_GITIGNORE} must ignore the score count files.")
+    _refuse_when(
+        not _contains_all(gitignore, log.LOG_NAME),
+        f"Error: {_GITIGNORE} must ignore {log.LOG_NAME}.",
+    )
+    _refuse_when(
+        not _contains_all(gitignore, _BEFORE_COUNTS, _AFTER_COUNTS),
+        f"Error: {_GITIGNORE} must ignore the score count files.",
+    )
 
 
 def _check_mutation_suite(root: Path) -> None:
@@ -110,14 +120,18 @@ def _check_mutation_suite(root: Path) -> None:
 
 def _check_working_tree(root: Path) -> None:
     """Refuse a target whose working tree is not clean."""
-    if git.changed_paths(root):
-        _abort("Error: the working tree is not clean.")
+    _refuse_when(
+        git.changed_paths(root),
+        "Error: the working tree is not clean.",
+    )
 
 
 def _startup_gate(root: Path) -> None:
     """Refuse a run whose verification fails before the first pass."""
-    if not _make_passes(_container(root), "verify"):
-        _abort("Error: make verify fails before the first pass.")
+    _refuse_when(
+        not _make_passes(_container(root), "verify"),
+        "Error: make verify fails before the first pass.",
+    )
 
 
 def _run_pass(root: Path, max_passes: int, pass_number: int, model) -> bool:
@@ -149,8 +163,10 @@ def _acceptance(
 def _activation(root: Path, container: str, output: str):
     """Commit the activation and return the criterion, or None when it passes."""
     report = qed.verify(container, import_specs(root))
-    if len(report.failed) > 1:
-        _abort("Error: more than one unskipped criterion fails.")
+    _refuse_when(
+        len(report.failed) > 1,
+        "Error: more than one unskipped criterion fails.",
+    )
     spec, criterion = _commit_activation(root, output)
     if report.passed(spec, criterion):
         return None
@@ -174,8 +190,7 @@ def _run_prompt_without_production(
     """Run a prompt and refuse a commit of production."""
     head = git.head(root)
     _run_prompt(root, header, name, model)
-    if _added_production(root, head):
-        _abort(message)
+    _refuse_when(_added_production(root, head), message)
 
 
 def _run_make(container: str, target: str, *arguments):
@@ -255,8 +270,10 @@ def _mutation_scope(excluded_nodes, active_nodes) -> list:
 def _mutation_output(container: str, variables=()) -> str:
     """Return the mutation results, or abort when the suite cannot start."""
     completed = _run_make(container, "mutants", *variables)
-    if completed.returncode != 0:
-        _abort("Error: the mutation suite could not start.")
+    _refuse_when(
+        completed.returncode != 0,
+        "Error: the mutation suite could not start.",
+    )
     return completed.stdout
 
 
@@ -361,12 +378,14 @@ def _reject_mutation_cycle(
     streak += 1
     _announce(root, f"--- TDD Mutants survived {streak} of {max_passes} ---")
     _reset_cycle(root, cycle_base)
-    if not _mutation_clean(container, variables):
-        _abort("Error: make mutants fails after the reset.")
-    if streak == max_passes:
-        _abort(
-            f"Error: mutants survived {_count_with_noun(streak, 'cycle')} in a row."
-        )
+    _refuse_when(
+        not _mutation_clean(container, variables),
+        "Error: make mutants fails after the reset.",
+    )
+    _refuse_when(
+        streak == max_passes,
+        f"Error: mutants survived {_count_with_noun(streak, 'cycle')} in a row.",
+    )
     return streak
 
 
@@ -495,16 +514,20 @@ def _record_median(root: Path, side: str, median) -> None:
 def _changed_spec_path(root: Path) -> str:
     """Return the one changed spec path, refusing any other change."""
     changed_paths = git.changed_paths(root)
-    if len(changed_paths) != 1 or not changed_paths[0].startswith(_SPEC_DIR):
-        _abort("Error: acceptance must change exactly one spec.")
+    _refuse_when(
+        len(changed_paths) != 1 or not changed_paths[0].startswith(_SPEC_DIR),
+        "Error: acceptance must change exactly one spec.",
+    )
     return changed_paths[0]
 
 
 def _removed_skip_line(diff_text: str) -> str:
     """Return the one skip line the diff removed, refusing any other diff."""
     removed_lines = _removed_lines(diff_text)
-    if not _removes_one_skip(removed_lines):
-        _abort("Error: acceptance must remove exactly one skip line.")
+    _refuse_when(
+        not _removes_one_skip(removed_lines),
+        "Error: acceptance must remove exactly one skip line.",
+    )
     return removed_lines[0]
 
 
@@ -685,8 +708,7 @@ def _run_prompt(root: Path, header: str, name: str, model) -> prompts.PromptResu
     with _waiting():
         result = prompts.run_prompt(_PROMPT_DIR / name, model)
     log.append(root, result.output)
-    if result.failure:
-        _abort(f"Error: {result.failure}")
+    _refuse_when(result.failure, f"Error: {result.failure}")
     return result
 
 
