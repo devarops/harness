@@ -5128,3 +5128,11 @@ def test_excluded_mutation_variables_excludes_one_node():
     assert _excluded_mutation_variables(["tests/test_a.py::test_a"]) == [
         "EXCLUDE=tests/test_a.py::test_a"
     ]
+
+
+def test_excluded_mutation_variables_joins_the_nodes_into_one_exclude():
+    from harness.tdd import _excluded_mutation_variables
+
+    assert _excluded_mutation_variables(["tests/test_a.py::test_a", "tests/test_b.py::test_b"]) == [
+        "EXCLUDE=tests/test_a.py::test_a tests/test_b.py::test_b"
+    ]
