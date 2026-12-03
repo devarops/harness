@@ -304,6 +304,20 @@ def _mutation_gate(
     variables = _mutation_scope(nodes, nodes)
     if _mutation_clean(container, variables):
         return 0
+    return _reject_mutation_cycle(
+        root, container, cycle_base, variables, streak, max_passes
+    )
+
+
+def _reject_mutation_cycle(
+    root: Path,
+    container: str,
+    cycle_base: str,
+    variables: list,
+    streak: int,
+    max_passes: int,
+) -> int:
+    """Reset a rejected cycle and return the new streak, or abort."""
     streak += 1
     _announce(root, f"--- TDD Mutants survived {streak} of {max_passes} ---")
     _reset_cycle(root, cycle_base)
