@@ -62,11 +62,26 @@ def _preflight(root: Path) -> None:
 
 def _check_target_inputs(root: Path) -> None:
     """Refuse a target whose inputs cannot support the loop."""
+    _check_spec_present(root)
+    _check_interface(root)
+    _check_gitignore(root)
+    _check_score_prompt()
+
+
+def _check_spec_present(root: Path) -> None:
+    """Refuse a target without a top-level spec."""
     if not is_spec_present(root):
         _abort("Error: no specs/*.spec.toml found at the repository root.")
+
+
+def _check_interface(root: Path) -> None:
+    """Refuse a target whose AGENTS.md does not name its public interface."""
     if not _declares_interface(root):
         _abort(f"Error: {_AGENTS_FILE} must declare the {_INTERFACE_PHRASE}.")
-    _check_gitignore(root)
+
+
+def _check_score_prompt() -> None:
+    """Refuse a target without the score prompt."""
     if not _prompt_exists(_SCORE_PROMPT):
         _abort("Error: the score prompt is missing.")
 
