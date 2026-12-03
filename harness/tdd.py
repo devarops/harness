@@ -191,12 +191,17 @@ def _make_passes(container: str, *arguments) -> bool:
 
 def _required_pytest_node(command: str):
     """Return the pytest node of a command, or abort when it has none."""
-    node = next((part for part in command.split() if _NODE_SEPARATOR in part), None)
-    if node is None:
-        _abort(
-            "Error: unsupported acceptance runner for the mutation exclusion."
-        )
+    node = _pytest_node(command)
+    _refuse_when(
+        node is None,
+        "Error: unsupported acceptance runner for the mutation exclusion.",
+    )
     return node
+
+
+def _pytest_node(command: str):
+    """Return the first pytest node in a command, or None when it has none."""
+    return next((part for part in command.split() if _NODE_SEPARATOR in part), None)
 
 
 def _command_fails(container: str, command: str) -> bool:
