@@ -114,17 +114,22 @@ def _checked_results(criteria: list, spec) -> list:
     return [reported[_RESULT] for reported in criteria]
 
 
-def _resolve_entry(entry: dict, specs_by_name: dict) -> tuple:
-    """Return the spec an entry reports and its results, rejecting a malformed entry."""
+def _named_spec(entry: dict, specs_by_name: dict):
+    """Return the spec an entry names, rejecting a missing or unknown name."""
     name = entry.get(_SPEC)
     if name is None:
         raise ValueError(f"entry without a spec name: {entry}")
     if name not in specs_by_name:
         raise ValueError(f"unknown spec name: {name}")
+    return specs_by_name[name]
+
+
+def _resolve_entry(entry: dict, specs_by_name: dict) -> tuple:
+    """Return the spec an entry reports and its results, rejecting a malformed entry."""
+    spec = _named_spec(entry, specs_by_name)
     criteria = entry.get(_CRITERIA)
     if not isinstance(criteria, list):
         raise ValueError(f"entry without a criteria list: {entry}")
-    spec = specs_by_name[name]
     return spec, _checked_results(criteria, spec)
 
 
