@@ -98,10 +98,14 @@ def _check_gitignore(root: Path) -> None:
 def _check_mutation_suite(root: Path) -> None:
     """Refuse a target whose mutation suite cannot judge mutants."""
     container = _container(root)
-    if not _make_passes(container, "--dry-run", "mutants"):
-        _abort("Error: the mutants target is missing.")
-    if not _mutation_clean(container):
-        _abort("Error: mutants survive before the first pass.")
+    _refuse_when(
+        not _make_passes(container, "--dry-run", "mutants"),
+        "Error: the mutants target is missing.",
+    )
+    _refuse_when(
+        not _mutation_clean(container),
+        "Error: mutants survive before the first pass.",
+    )
 
 
 def _check_working_tree(root: Path) -> None:
