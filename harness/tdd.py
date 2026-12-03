@@ -412,13 +412,28 @@ def _is_diff_header(line: str) -> bool:
     return line.startswith(("---", "+++"))
 
 
+def _diff_lines(diff_text: str):
+    """Yield the new-file line number and text of each diff line inside a hunk.
+
+    Yields:
+        The line number in the new file and the line text.
+    """
+    line_number = None
+    for line in diff_text.splitlines():
+        hunk = _HUNK_HEADER.match(line)
+        if hunk:
+            line_number = int(hunk.group(1))
+            continue
+        if line_number is None or _is_diff_header(line):
+            continue
+        yield line_number, line
+        if not line.startswith("-"):
+            line_number += 1
+
+
 def _removed_lines(diff_text: str) -> list:
-    """Return the lines the diff removed, without its file headers."""
-    return [
-        line
-        for line in diff_text.splitlines()
-        if line.startswith("-") and not _is_diff_header(line)
-    ]
+    """Return the lines the diff removed."""
+    return [line for _, line in _diff_lines(diff_text) if line.startswith("-")]
 
 
 def _spec_by_path(root: Path, path: str):
@@ -442,19 +457,9 @@ def _skip_owner(spec, diff_text: str, removed_line: str):
 
 def _removed_line_number(diff_text: str, removed_line: str) -> int:
     """Return the new-file line number where the removed line sat."""
-    line_number = None
-    for line in diff_text.splitlines():
-        hunk = _HUNK_HEADER.match(line)
-        if hunk:
-            line_number = int(hunk.group(1))
-            continue
-        if line_number is None or _is_diff_header(line):
-            continue
+    for line_number, line in _diff_lines(diff_text):
         if line == removed_line:
             return line_number
-        if line.startswith("-"):
-            continue
-        line_number += 1
     raise ValueError(f"removed line is missing from the diff: {removed_line}")
 
 
