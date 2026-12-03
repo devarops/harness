@@ -35,8 +35,8 @@ _AFTER_COUNTS = "score-after.txt"
 _SURVIVED = ": survived"
 _CRITERION_START = "[[criteria]]"
 _SKIP_FIELD = "skip"
-_NODE_SEPARATOR = "::"
 _HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+_PYTEST_NODE = re.compile(r"\S*::\S*")
 
 
 def tdd(max_passes: int = 10, model=None) -> None:
@@ -216,7 +216,7 @@ def _required_pytest_node(command: str):
 
 def _pytest_node(command: str):
     """Return the first pytest node in a command, or None when it has none."""
-    return next((part for part in command.split() if _NODE_SEPARATOR in part), None)
+    return next(iter(_PYTEST_NODE.findall(command)), None)
 
 
 def _command_fails(container: str, command: str) -> bool:
