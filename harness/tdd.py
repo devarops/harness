@@ -5,6 +5,7 @@ import re
 import sys
 import threading
 from contextlib import contextmanager
+from operator import itemgetter
 from pathlib import Path
 
 from harness import commit, docker, git, log, prompts, qed, scoring
@@ -37,6 +38,7 @@ _CRITERION_START = "[[criteria]]"
 _SKIP_FIELD = "skip"
 _HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 _PYTEST_NODE = re.compile(r"\S*::\S*")
+_REMOVED_LINE = re.compile("^-")
 
 
 def tdd(max_passes: int = 10, model=None) -> None:
@@ -617,7 +619,8 @@ def _diff_lines(diff_text: str):
 
 def _removed_lines(diff_text: str) -> list:
     """Return the lines the diff removed."""
-    return [line for _, line in _diff_lines(diff_text) if line.startswith("-")]
+    texts = map(itemgetter(1), _diff_lines(diff_text))
+    return list(filter(_REMOVED_LINE.match, texts))
 
 
 def _spec_by_path(root: Path, path: str):
