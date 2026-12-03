@@ -361,17 +361,20 @@ def _run_cycle(
     return 0
 
 
+def _mutation_nodes(container: str, report, criterion) -> list:
+    """Return the nodes to exclude and activate for the mutation run."""
+    if len(report.failed) > 1:
+        return _excluded_nodes(report)
+    return _failing_criterion_nodes(container, criterion)
+
+
 def _mutation_gate(
     root: Path, max_passes: int, cycle_base: str, streak: int, criterion
 ) -> int:
     """Reset the cycle and return the streak, or zero when it is kept."""
     container = _container(root)
     report = qed.verify(container, import_specs(root))
-    nodes = (
-        _excluded_nodes(report)
-        if len(report.failed) > 1
-        else _failing_criterion_nodes(container, criterion)
-    )
+    nodes = _mutation_nodes(container, report, criterion)
     _refuse_when(
         _criterion_passed(report, criterion) and report.failed,
         "Error: the active criterion passed while "
