@@ -202,9 +202,9 @@ def _mutation_variables(node) -> list:
     return [f"ACTIVE={node}"] if node else []
 
 
-def _mutation_clean(container: str, node=None) -> bool:
-    """Return whether make mutants reports no surviving mutant."""
-    completed = _run_make(container, "mutants", *_mutation_variables(node))
+def _mutation_clean(container: str, variables=()) -> bool:
+    """Return whether make mutants with the variables reports no survivor."""
+    completed = _run_make(container, "mutants", *variables)
     if completed.returncode != 0:
         _abort("Error: the mutation suite could not start.")
     return _survivor_count(completed.stdout) == 0
@@ -274,12 +274,13 @@ def _mutation_gate(
     """Reset the cycle and return the streak, or zero when it is kept."""
     container = _container(root)
     node = _failing_criterion_node(container, criterion)
-    if _mutation_clean(container, node):
+    variables = _mutation_variables(node)
+    if _mutation_clean(container, variables):
         return 0
     streak += 1
     _announce(root, f"--- TDD Mutants survived {streak} of {max_passes} ---")
     _reset_cycle(root, cycle_base)
-    if not _mutation_clean(container, node):
+    if not _mutation_clean(container, variables):
         _abort("Error: make mutants fails after the reset.")
     if streak == max_passes:
         _abort(
