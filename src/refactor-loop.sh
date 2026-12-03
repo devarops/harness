@@ -14,7 +14,7 @@
 # Environment:
 #   CRAP_EPSILON    |delta| this small counts as no change (default 0.000001)
 #   CRAP_THRESHOLD  per-function CRAP reported as a breach (default 8)
-#   CRAP_PYTHON     interpreter with coverage and pytest (default: python3)
+#   CRAP_PYTHON     interpreter with coverage and pytest (default: $HOME/.local/share/crap-venv/bin/python)
 #   CRAP_SCRIPT     scorer path (default: crap.py beside this script)
 #   MAX_PASSES      pass limit (default 10)
 set -uo pipefail
@@ -27,7 +27,7 @@ crap_dir="$log_dir/crap"
 max_passes="${MAX_PASSES:-10}"
 epsilon="${CRAP_EPSILON:-0.000001}"
 threshold="${CRAP_THRESHOLD:-8}"
-crap_python="${CRAP_PYTHON:-python3}"
+crap_python="${CRAP_PYTHON:-$HOME/.local/share/crap-venv/bin/python}"
 crap_script="${CRAP_SCRIPT:-$script_dir/crap.py}"
 
 cd "$repo" || exit 1
