@@ -172,12 +172,12 @@ def _command_fails(container: str, command: str) -> bool:
     return docker.run(container, [*_SHELL, command], docker.WORKDIR).returncode != 0
 
 
-def _failing_criterion_node(container: str, criterion):
-    """Return the node of a criterion whose verify fails, or None."""
+def _failing_criterion_nodes(container: str, criterion) -> list:
+    """Return the node of a criterion whose verify fails, or no nodes."""
     command = criterion.verify
     if not _command_fails(container, command):
-        return None
-    return _required_pytest_node(command)
+        return []
+    return [_required_pytest_node(command)]
 
 
 def _excluded_nodes(report) -> list:
@@ -197,9 +197,9 @@ def _survivor_count(output: str) -> int:
     return sum(1 for line in output.splitlines() if _is_survivor_line(line))
 
 
-def _active_mutation_variables(node) -> list:
-    """Return the make variables that scope a mutation run to one active node."""
-    return [f"ACTIVE={node}"] if node else []
+def _active_mutation_variables(nodes) -> list:
+    """Return the make variables that scope a mutation run to its active nodes."""
+    return [f"ACTIVE={node}" for node in nodes]
 
 
 def _mutation_clean(container: str, variables=()) -> bool:
@@ -273,8 +273,8 @@ def _mutation_gate(
 ) -> int:
     """Reset the cycle and return the streak, or zero when it is kept."""
     container = _container(root)
-    node = _failing_criterion_node(container, criterion)
-    variables = _active_mutation_variables(node)
+    nodes = _failing_criterion_nodes(container, criterion)
+    variables = _active_mutation_variables(nodes)
     if _mutation_clean(container, variables):
         return 0
     streak += 1
