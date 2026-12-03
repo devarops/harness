@@ -632,9 +632,7 @@ def _spec_by_path(root: Path, path: str):
 
 def _criterion_number(lines: list, line_number: int) -> int:
     """Return the one-based criterion number before the line."""
-    return sum(
-        1 for line in lines[: line_number - 1] if line.strip() == _CRITERION_START
-    )
+    return list(map(str.strip, lines[: line_number - 1])).count(_CRITERION_START)
 
 
 def _skip_owner(spec, diff_text: str, removed_line: str):
