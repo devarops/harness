@@ -245,10 +245,11 @@ def _excluded_nodes(report) -> list:
 
 def _criterion_passed(report, criterion) -> bool:
     """Return whether the report shows the criterion as passed."""
-    for spec in report.specs.values():
-        if criterion in spec.criteria:
-            return report.passed(spec, criterion)
-    return False
+    return any(
+        report.passed(spec, criterion)
+        for spec in report.specs.values()
+        if criterion in spec.criteria
+    )
 
 
 def _is_survivor_line(line: str) -> bool:
