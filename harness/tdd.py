@@ -259,7 +259,7 @@ def _is_survivor_line(line: str) -> bool:
 
 def _survivor_count(output: str) -> int:
     """Return how many result lines report a surviving mutant."""
-    return sum(1 for line in output.splitlines() if _is_survivor_line(line))
+    return sum(map(_is_survivor_line, output.splitlines()))
 
 
 def _excluded_mutation_variables(nodes) -> list:
