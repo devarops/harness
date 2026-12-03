@@ -22,6 +22,9 @@ Shared rules for the `local-*` commands. Read this file before acting.
   until it can name none that the suite leaves uncovered; Fail re-derives the
   same judgment and rejects a gold test while one remains. Coverage is judged
   over the whole suite by content, not by which item wrote a test.
+- A thorn whose behavior already holds cannot be red. Close it with a pin: one
+  passing characterization test committed by `local-pin`, before the gold test.
+  The item stays open.
 - The end of the thorns is a judgment, not a rule. A gold test is proper once
   no uncovered thorn remains, and it need not close the `Test:` line.
 - A rejection stops for a human. The loop does not retry on its own.
