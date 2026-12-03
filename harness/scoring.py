@@ -34,8 +34,7 @@ def score(
     if not counts:
         return None
     with count_file.open("a") as handle:
-        for count in counts:
-            handle.write(f"{count}\n")
+        handle.write("".join(map("{}\n".format, counts)))
     return _median(counts)
 
 
