@@ -201,6 +201,11 @@ def _active_mutation_variables(nodes) -> list:
     return [f"ACTIVE={node}" for node in nodes]
 
 
+def _mutation_scope(container: str, criterion) -> list:
+    """Return the make variables that scope a mutation run to the criterion."""
+    return _active_mutation_variables(_failing_criterion_nodes(container, criterion))
+
+
 def _mutation_clean(container: str, variables=()) -> bool:
     """Return whether make mutants with the variables reports no survivor."""
     completed = _run_make(container, "mutants", *variables)
@@ -272,8 +277,7 @@ def _mutation_gate(
 ) -> int:
     """Reset the cycle and return the streak, or zero when it is kept."""
     container = _container(root)
-    nodes = _failing_criterion_nodes(container, criterion)
-    variables = _active_mutation_variables(nodes)
+    variables = _mutation_scope(container, criterion)
     if _mutation_clean(container, variables):
         return 0
     streak += 1
