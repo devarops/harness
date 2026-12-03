@@ -7,6 +7,12 @@ We are in the acceptance phase of the local TDD loop. Read
 
 ## Task
 
+- If no item is `[*]`, the close is unfinished. When the first item is `[x]` and
+  every other item is unmarked, remove it, mark the next one `[*]`, stage only
+  `TODO.md`, commit `📝 Take up <next item summary>`, and stop; do not evaluate
+  the accepted item again. When no item follows, report that the backlog is
+  empty and stop.
+- When the first item is not `[x]` either, report misconfiguration and stop.
 - Find the single `[*]` item in `TODO.md` and its `Test:` line.
 - Verify that the working tree is clean.
 - Run `make tests`. If any test fails, report the failures as the gap and stop;

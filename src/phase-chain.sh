@@ -21,6 +21,14 @@ for ((step = 1; step <= max_steps; step++)); do
   prompt="$repo/.opencode/commands/local-$phase.md"
   [[ -f "$prompt" ]] || { echo "missing prompt: $prompt"; exit 1; }
 
+  marked=$(grep -c '^- \[\*\]' "$repo/TODO.md" 2>/dev/null || true)
+  closed=$(grep -c '^- \[x\]' "$repo/TODO.md" 2>/dev/null || true)
+  if [[ "${marked:-0}" != "1" ]] &&
+     ! [[ "$phase" == acceptance && "${marked:-0}" == 0 && "${closed:-0}" == 1 ]]; then
+    printf '\nTODO.md has %s active items; stopping for a human.\n' "${marked:-0}"
+    exit 2
+  fi
+
   before=$(git rev-parse HEAD)
   log="$log_dir/chain-$step-$phase.log"
   printf '\n=== step %d  %s  base %s ===\n' "$step" "$phase" "${before:0:7}"
@@ -72,7 +80,7 @@ for ((step = 1; step <= max_steps; step++)); do
       fi
       ;;
   esac
-  printf '--- %s moved=%d; next %s ---\n' "$ran" "$moved" "$phase"
+  printf -- '--- %s moved=%d; next %s ---\n' "$ran" "$moved" "$phase"
 done
 
 printf '\nReached the %d step limit; stopping at %s.\n' "$max_steps" "${after:-$before}"

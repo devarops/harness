@@ -9,6 +9,8 @@ Shared rules for the `local-*` commands. Read this file before acting.
   definition of done is the six-space `Test:` line below it.
 - Zero or several marked items, or a missing `Test:` line, is misconfiguration.
   Report it and stop.
+- An `[x]` first item with no `[*]` is an unfinished close, not
+  misconfiguration. Acceptance finishes it; every other phase stops.
 - Harness has no acceptance spec and no development container. Every check runs
   on the host with `make tests`.
 
