@@ -355,14 +355,12 @@ def _refactor_attempt(root: Path, max_passes: int, attempt: int, head: str, mode
         _REFACTOR_PROMPT,
         model,
     )
-    if git.changed_paths(root):
-        _abort("Error: a prompt left the working tree dirty.")
+    _refuse_dirty_tree(root)
     moved = git.head(root)
     if moved == head:
         return None
     files = git.commit_paths(root)
-    if _has_path(files, _is_fixture):
-        _abort("Error: the refactor committed a fixture.")
+    _refuse_fixture_commit(files)
     before_median, after_median = _score_attempt(root, head, moved, files, model)
     if _is_worse(before_median, after_median):
         _undo_refactor(root)
@@ -370,6 +368,18 @@ def _refactor_attempt(root: Path, max_passes: int, attempt: int, head: str, mode
     if _refactor_stops(before_median, after_median):
         return None
     return moved
+
+
+def _refuse_dirty_tree(root: Path) -> None:
+    """Abort when a prompt left the working tree dirty."""
+    if git.changed_paths(root):
+        _abort("Error: a prompt left the working tree dirty.")
+
+
+def _refuse_fixture_commit(files: list) -> None:
+    """Abort when the refactor committed a fixture."""
+    if _has_path(files, _is_fixture):
+        _abort("Error: the refactor committed a fixture.")
 
 
 def _is_missing(before, after) -> bool:
