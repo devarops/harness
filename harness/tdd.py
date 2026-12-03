@@ -66,13 +66,18 @@ def _check_target_inputs(root: Path) -> None:
         _abort("Error: no specs/*.spec.toml found at the repository root.")
     if not _declares_interface(root):
         _abort(f"Error: {_AGENTS_FILE} must declare the {_INTERFACE_PHRASE}.")
+    _check_gitignore(root)
+    if not _prompt_exists(_SCORE_PROMPT):
+        _abort("Error: the score prompt is missing.")
+
+
+def _check_gitignore(root: Path) -> None:
+    """Refuse a gitignore that does not hide the loop's files."""
     gitignore = _gitignore(root)
     if not _contains_all(gitignore, log.LOG_NAME):
         _abort(f"Error: {_GITIGNORE} must ignore {log.LOG_NAME}.")
     if not _contains_all(gitignore, _BEFORE_COUNTS, _AFTER_COUNTS):
         _abort(f"Error: {_GITIGNORE} must ignore the score count files.")
-    if not _prompt_exists(_SCORE_PROMPT):
-        _abort("Error: the score prompt is missing.")
 
 
 def _check_mutation_suite(root: Path) -> None:
