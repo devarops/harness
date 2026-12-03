@@ -82,8 +82,18 @@ def _check_reported_criterion(reported, criterion, spec_name: str) -> None:
     """Reject a reported criterion that does not match its TOML criterion."""
     if not isinstance(reported, dict):
         raise ValueError(f"criterion entry without fields in {spec_name}")
+    _check_reported_description(reported, criterion, spec_name)
+    _check_reported_result(reported, spec_name)
+
+
+def _check_reported_description(reported, criterion, spec_name: str) -> None:
+    """Reject a reported description that does not match its criterion."""
     if reported.get(_DESCRIPTION) != criterion.description:
         raise ValueError(f"criterion description mismatch in {spec_name}")
+
+
+def _check_reported_result(reported, spec_name: str) -> None:
+    """Reject a reported result that is missing or unknown."""
     result = reported.get(_RESULT)
     if result is None:
         raise ValueError(f"criterion without a result in {spec_name}")
