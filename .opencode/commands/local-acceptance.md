@@ -23,4 +23,14 @@ We are in the acceptance phase of the local TDD loop. Read
 
 <the Test line and the evidence that satisfies it>
 
-- Report the commit hash and `git revert <hash>`. Do not start Red.
+- Remove the finished item and mark the following unmarked item as `[*]`.
+  The list order is the build order, so the next item is the one directly below.
+- When no item follows, remove the finished item and leave no `[*]`; report that
+  the backlog is empty instead of committing a next item.
+- Otherwise stage only `TODO.md` and commit the choice on its own:
+
+📝 Take up <next item summary>
+
+<the next item and its Test line; why it follows, because the list order is the build order>
+
+- Report both commit hashes and `git revert <hash>` for each. Do not start Red.
