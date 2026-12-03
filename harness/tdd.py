@@ -198,12 +198,13 @@ def _survivor_count(output: str) -> int:
 
 def _excluded_mutation_variables(nodes) -> list:
     """Return the make variables that exclude the nodes from a mutation run."""
-    return [f"ACTIVE={node}" for node in nodes]
+    return [f"EXCLUDE={node}" for node in nodes]
 
 
 def _mutation_scope(container: str, criterion) -> list:
     """Return the make variables that scope a mutation run to the criterion."""
-    return _excluded_mutation_variables(_failing_criterion_nodes(container, criterion))
+    nodes = _failing_criterion_nodes(container, criterion)
+    return _excluded_mutation_variables(nodes) + [f"ACTIVE={node}" for node in nodes]
 
 
 def _mutation_output(container: str, variables=()) -> str:
