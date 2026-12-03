@@ -5707,3 +5707,11 @@ def test_waiting_animation_stops_when_the_wait_ends(monkeypatch):
     time.sleep(0.5)
 
     assert terminal.text == written
+
+
+def test_excluded_mutation_variables_excludes_one_node():
+    from harness.tdd import _excluded_mutation_variables
+
+    assert _excluded_mutation_variables(["tests/test_a.py::test_a"]) == [
+        "EXCLUDE=tests/test_a.py::test_a"
+    ]
