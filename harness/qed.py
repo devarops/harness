@@ -1,6 +1,7 @@
 """Run qed and read its verification report."""
 
 import json
+from collections import defaultdict
 from dataclasses import dataclass
 
 from harness import docker
@@ -48,12 +49,11 @@ class Report:
 
     def _criteria_with_result(self, result: str) -> list:
         """Return the spec name and criterion for each criterion with this result."""
-        return [
-            (name, criterion)
-            for name, results in self.results.items()
-            for criterion, actual in zip(self.specs[name].criteria, results)
-            if actual == result
-        ]
+        grouped = defaultdict(list)
+        for name, results in self.results.items():
+            for criterion, actual in zip(self.specs[name].criteria, results):
+                grouped[actual].append((name, criterion))
+        return grouped[result]
 
     def _named_descriptions(self, result: str) -> list:
         """Return the spec name and description of each criterion with this result."""
