@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Drive the local TDD loop, routing on the markers each phase prints.
 #
+# Order: acceptance, red, fail, green, the CRAP refactor loop, acceptance, ...
+#
 # Markers (printed alone on a line by the phase, read here by grep):
 #   fail  <pin>required</pin>   rejected over a thorn that already holds
 #   fail  <green>ready</green>  the Red is committed, so Green can start
@@ -73,7 +75,17 @@ for ((step = 1; step <= max_steps; step++)); do
       ;;
     green)
       if ((moved)); then
-        phase=acceptance
+        printf '\n=== refactor after step %d (CRAP loop) ===\n' "$step"
+        "$repo/src/refactor-loop.sh" "$repo" 2>&1 |
+          tee "$log_dir/chain-$step-refactor.log"
+        refactor_status=${PIPESTATUS[0]}
+        case "$refactor_status" in
+          0 | 2) phase=acceptance ;;
+          *)
+            printf '\nrefactor loop exited %d; stopping for a human.\n' "$refactor_status"
+            exit 2
+            ;;
+        esac
       else
         printf '\ngreen made no commit; stopping for a human.\n'
         exit 2
