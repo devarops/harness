@@ -340,27 +340,34 @@ def _refactor(root: Path, max_passes: int, model) -> None:
     """Repeat the refactor while a run adds a commit, up to the limit."""
     head = git.head(root)
     for attempt in range(1, max_passes + 1):
-        _run_prompt(
-            root,
-            f"--- TDD Refactor {attempt} of {max_passes} ---",
-            _REFACTOR_PROMPT,
-            model,
-        )
-        if git.changed_paths(root):
-            _abort("Error: a prompt left the working tree dirty.")
-        moved = git.head(root)
-        if moved == head:
+        head = _refactor_attempt(root, max_passes, attempt, head, model)
+        if head is None:
             return
-        files = git.commit_paths(root)
-        if _has_path(files, _is_fixture):
-            _abort("Error: the refactor committed a fixture.")
-        before_median, after_median = _score_attempt(root, head, moved, files, model)
-        if _is_worse(before_median, after_median):
-            _undo_refactor(root)
-            return
-        if _refactor_stops(before_median, after_median):
-            return
-        head = moved
+
+
+def _refactor_attempt(root: Path, max_passes: int, attempt: int, head: str, model):
+    """Run one refactor attempt and return its commit, or None when it stops."""
+    _run_prompt(
+        root,
+        f"--- TDD Refactor {attempt} of {max_passes} ---",
+        _REFACTOR_PROMPT,
+        model,
+    )
+    if git.changed_paths(root):
+        _abort("Error: a prompt left the working tree dirty.")
+    moved = git.head(root)
+    if moved == head:
+        return None
+    files = git.commit_paths(root)
+    if _has_path(files, _is_fixture):
+        _abort("Error: the refactor committed a fixture.")
+    before_median, after_median = _score_attempt(root, head, moved, files, model)
+    if _is_worse(before_median, after_median):
+        _undo_refactor(root)
+        return None
+    if _refactor_stops(before_median, after_median):
+        return None
+    return moved
 
 
 def _is_missing(before, after) -> bool:
