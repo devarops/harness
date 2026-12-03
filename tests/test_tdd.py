@@ -8,6 +8,19 @@ import time
 import pytest
 
 
+def _init_repository(path, monkeypatch):
+    """Initialize a repository with one commit under the test git identity."""
+    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
+    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
+    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
+    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
+    subprocess.run(["git", "init", "--quiet"], cwd=path, check=True)
+    subprocess.run(["git", "add", "--all"], cwd=path, check=True)
+    subprocess.run(
+        ["git", "commit", "--quiet", "-m", "Target"], cwd=path, check=True
+    )
+
+
 def test_tdd_rejects_a_target_that_does_not_ignore_the_log(tmp_path, monkeypatch):
     from harness.tdd import tdd
 
@@ -24,15 +37,7 @@ def test_tdd_rejects_a_target_that_does_not_ignore_the_log(tmp_path, monkeypatch
         script = bin_dir / name
         script.write_text("#!/bin/sh\nexit 0\n")
         script.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=tmp_path, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=tmp_path, check=True
-    )
+    _init_repository(tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(tmp_path)
 
@@ -60,15 +65,7 @@ def test_tdd_rejects_a_target_that_does_not_ignore_the_counts(tmp_path, monkeypa
     pi = bin_dir / "pi"
     pi.write_text("#!/bin/sh\nprintf '<promise>COMPLETE</promise>'\n")
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=tmp_path, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=tmp_path, check=True
-    )
+    _init_repository(tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(tmp_path)
 
@@ -105,15 +102,7 @@ def test_tdd_rejects_a_target_without_the_mutants_target(tmp_path, monkeypatch):
     pi = bin_dir / "pi"
     pi.write_text("#!/bin/sh\nprintf '<promise>COMPLETE</promise>'\n")
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=tmp_path, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=tmp_path, check=True
-    )
+    _init_repository(tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(tmp_path)
 
@@ -163,15 +152,7 @@ def test_tdd_runs_mutants_before_the_first_pass(tmp_path, monkeypatch):
         "printf '<promise>COMPLETE</promise>'\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=tmp_path, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=tmp_path, check=True
-    )
+    _init_repository(tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(tmp_path)
 
@@ -210,15 +191,7 @@ def test_tdd_dry_runs_mutants_with_the_long_option(tmp_path, monkeypatch):
     pi = bin_dir / "pi"
     pi.write_text("#!/bin/sh\nprintf '<promise>COMPLETE</promise>'\n")
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=tmp_path, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=tmp_path, check=True
-    )
+    _init_repository(tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(tmp_path)
 
@@ -254,15 +227,7 @@ def test_tdd_accepts_a_host_without_the_mutation_prompts(tmp_path, monkeypatch):
     pi = bin_dir / "pi"
     pi.write_text("#!/bin/sh\nprintf '<promise>COMPLETE</promise>'\n")
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=tmp_path, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=tmp_path, check=True
-    )
+    _init_repository(tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(module, "_PROMPT_DIR", prompts)
@@ -312,15 +277,7 @@ def test_tdd_aborts_when_the_startup_verify_fails(tmp_path, monkeypatch):
     pi = bin_dir / "pi"
     pi.write_text("#!/bin/sh\nprintf '<promise>COMPLETE</promise>'\n")
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=tmp_path, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=tmp_path, check=True
-    )
+    _init_repository(tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(tmp_path)
 
@@ -353,15 +310,7 @@ def test_tdd_rejects_a_host_without_the_score_prompt(tmp_path, monkeypatch):
     pi = bin_dir / "pi"
     pi.write_text("#!/bin/sh\nprintf '<promise>COMPLETE</promise>'\n")
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=tmp_path, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=tmp_path, check=True
-    )
+    _init_repository(tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(module, "_PROMPT_DIR", prompts)
@@ -408,15 +357,7 @@ def test_tdd_aborts_when_two_criteria_fail(tmp_path, monkeypatch):
     pi = bin_dir / "pi"
     pi.write_text("#!/bin/sh\nprintf 'Both criteria fail.'\n")
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=tmp_path, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=tmp_path, check=True
-    )
+    _init_repository(tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(tmp_path)
 
@@ -462,15 +403,7 @@ def test_tdd_aborts_on_a_dirty_tree(tmp_path, monkeypatch):
     pi = bin_dir / "pi"
     pi.write_text("#!/bin/sh\nexit 0\n")
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     (target / "AGENTS.md").write_text("## Public interface\n\nharness tdd, changed\n")
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
@@ -516,15 +449,7 @@ def test_tdd_aborts_when_acceptance_changes_nothing(tmp_path, monkeypatch):
     pi = bin_dir / "pi"
     pi.write_text("#!/bin/sh\nprintf 'Nothing to report.'\n")
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -569,15 +494,7 @@ def test_tdd_ends_on_completion_without_an_edit(tmp_path, monkeypatch):
     pi = bin_dir / "pi"
     pi.write_text("#!/bin/sh\nprintf '<promise>COMPLETE</promise>'\n")
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -631,15 +548,7 @@ def test_tdd_aborts_when_acceptance_changes_another_file(tmp_path, monkeypatch):
         'printf "more\\n" >> AGENTS.md\n'
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -685,15 +594,7 @@ def test_tdd_aborts_when_the_change_is_not_a_spec(tmp_path, monkeypatch):
     pi = bin_dir / "pi"
     pi.write_text('#!/bin/sh\nprintf "more\\n" >> AGENTS.md\n')
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -739,15 +640,7 @@ def test_tdd_aborts_when_the_spec_change_is_not_a_removed_line(tmp_path, monkeyp
     pi = bin_dir / "pi"
     pi.write_text('#!/bin/sh\nprintf "# note\\n" >> specs/alpha.spec.toml\n')
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -794,15 +687,7 @@ def test_tdd_aborts_when_the_removed_line_is_not_a_skip(tmp_path, monkeypatch):
     pi = bin_dir / "pi"
     pi.write_text("#!/bin/sh\nsed -i '/^# note/d' specs/alpha.spec.toml\n")
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -856,15 +741,7 @@ def test_tdd_commits_the_activation(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -923,15 +800,7 @@ def test_tdd_commits_the_criterion_whose_skip_left(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -961,15 +830,7 @@ def test_skip_owner_finds_a_criterion_with_a_multiline_description(
         '"""\nskip = "Not implemented"\n\n'
         '[criteria.verify]\nrun = "true"\n'
     )
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=tmp_path, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=tmp_path, check=True
-    )
+    _init_repository(tmp_path, monkeypatch)
     path.write_text(path.read_text().replace('skip = "Not implemented"\n', ""))
     alpha = next(item for item in spec.import_specs(tmp_path) if item.name == "alpha")
     diff = subprocess.run(
@@ -1030,15 +891,7 @@ def test_tdd_puts_the_report_in_the_activation_body(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -1104,15 +957,7 @@ def test_tdd_runs_the_acceptance_red_after_the_commit(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -1176,15 +1021,7 @@ def test_tdd_aborts_when_the_unit_suite_fails(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -1256,15 +1093,7 @@ def test_tdd_starts_the_unit_red_when_verify_fails(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -1339,15 +1168,7 @@ def test_tdd_runs_the_unit_fail_after_the_unit_red(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -1423,15 +1244,7 @@ def test_tdd_runs_the_unit_green_after_the_unit_fail(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -1508,15 +1321,7 @@ def test_tdd_runs_the_refactor_after_the_unit_green(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -1585,15 +1390,7 @@ def test_tdd_aborts_when_the_refactor_leaves_the_tree_dirty(tmp_path, monkeypatc
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -1686,15 +1483,7 @@ def test_tdd_repeats_the_refactor_while_it_commits(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -1788,15 +1577,7 @@ def test_tdd_stops_the_refactor_at_the_pass_limit(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -1837,15 +1618,7 @@ def test_tdd_scores_the_refactor_before_and_after(tmp_path, monkeypatch):
         "exit 0\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
     old = subprocess.run(
@@ -1895,15 +1668,7 @@ def test_tdd_clears_the_count_files_before_scoring(tmp_path, monkeypatch):
         "exit 0\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -1945,15 +1710,7 @@ def test_tdd_records_both_medians_in_the_log(tmp_path, monkeypatch):
         "exit 0\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
     before.write_text(
@@ -2012,15 +1769,7 @@ def test_tdd_resets_a_refactor_that_raises_the_median(tmp_path, monkeypatch):
         "exit 0\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
     old = subprocess.run(
@@ -2084,15 +1833,7 @@ def test_tdd_stops_when_the_median_is_equal(tmp_path, monkeypatch):
         "exit 0\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2152,15 +1893,7 @@ def test_tdd_stops_when_no_valid_score_exists(tmp_path, monkeypatch):
         "exit 0\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2226,15 +1959,7 @@ def test_tdd_keeps_the_last_refactor_at_the_pass_limit(tmp_path, monkeypatch):
         "exit 0\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2329,15 +2054,7 @@ def test_tdd_stops_at_the_pass_limit(tmp_path, monkeypatch):
         "exit 0\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2403,15 +2120,7 @@ def test_tdd_aborts_when_green_commits_a_test(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2478,15 +2187,7 @@ def test_tdd_aborts_when_the_unit_red_changes_production(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2551,15 +2252,7 @@ def test_tdd_aborts_when_the_unit_fail_commits_production(tmp_path, monkeypatch)
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2628,15 +2321,7 @@ def test_tdd_aborts_when_the_refactor_commits_a_fixture(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2692,15 +2377,7 @@ def test_tdd_aborts_without_a_public_interface_section(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2762,15 +2439,7 @@ def test_tdd_writes_the_acceptance_header_to_the_log(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2833,15 +2502,7 @@ def test_tdd_writes_the_red_header_to_the_log(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2904,15 +2565,7 @@ def test_tdd_writes_the_cycle_header_to_the_log(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -2975,15 +2628,7 @@ def test_tdd_writes_the_unit_red_header_to_the_log(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3046,15 +2691,7 @@ def test_tdd_writes_the_unit_fail_header_to_the_log(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3117,15 +2754,7 @@ def test_tdd_writes_the_unit_green_header_to_the_log(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3199,15 +2828,7 @@ def test_tdd_writes_the_refactor_header_to_the_log(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3270,15 +2891,7 @@ def test_tdd_writes_the_prompt_output_after_its_line(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3344,15 +2957,7 @@ def test_tdd_passes_the_model_to_the_prompts(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3409,15 +3014,7 @@ def test_tdd_aborts_when_a_prompt_reports_failure(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3487,15 +3084,7 @@ def test_tdd_aborts_when_the_acceptance_red_commits_production(tmp_path, monkeyp
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3562,15 +3151,7 @@ def test_tdd_runs_container_commands_in_the_workdir(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3651,15 +3232,7 @@ def test_tdd_runs_acceptance_before_the_inner_cycle(
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3750,15 +3323,7 @@ def test_tdd_runs_mutants_after_the_green_commit(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3852,15 +3417,7 @@ def test_tdd_announces_survivors_without_hunting(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -3951,15 +3508,7 @@ def test_tdd_excludes_the_failing_acceptance_test_from_mutants(
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -4043,15 +3592,7 @@ def test_tdd_keeps_a_passing_acceptance_test_in_mutants(
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -4176,15 +3717,7 @@ def test_tdd_counts_survivors_in_the_mutation_results(
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -4272,15 +3805,7 @@ def test_tdd_aborts_when_the_mutation_suite_cannot_start(
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -4365,15 +3890,7 @@ def test_tdd_refuses_a_non_pytest_acceptance_test_at_the_gate(
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -4467,15 +3984,7 @@ def test_tdd_resets_a_rejected_cycle_to_its_base(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -4576,15 +4085,7 @@ def test_tdd_cleans_untracked_files_and_keeps_the_log(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -4681,15 +4182,7 @@ def test_tdd_aborts_when_mutants_fail_after_the_reset(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -4779,15 +4272,7 @@ def test_tdd_restarts_the_cycle_after_a_passing_recheck(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -4880,15 +4365,7 @@ def test_tdd_counts_the_rejected_cycles(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -4979,15 +4456,7 @@ def test_tdd_stops_at_the_streak_limit(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -5053,15 +4522,7 @@ def test_tdd_skips_the_red_when_the_activated_criterion_passes(
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -5122,15 +4583,7 @@ def test_tdd_verifies_before_the_first_inner_cycle(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -5212,15 +4665,7 @@ def test_tdd_checks_verification_after_the_inner_cycle(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -5304,15 +4749,7 @@ def test_tdd_repeats_the_inner_cycle_in_the_same_pass(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -5399,15 +4836,7 @@ def test_tdd_counts_the_inner_cycles_of_a_pass(tmp_path, monkeypatch):
         "esac\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -5474,15 +4903,7 @@ def test_tdd_prints_each_phase_header_to_stdout(tmp_path, monkeypatch, capsys):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
 
@@ -5636,15 +5057,7 @@ def test_tdd_waits_with_a_frame_while_a_prompt_runs(tmp_path, monkeypatch):
         "fi\n"
     )
     pi.chmod(0o755)
-    monkeypatch.setenv("GIT_AUTHOR_NAME", "Harness")
-    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "harness@example.com")
-    monkeypatch.setenv("GIT_COMMITTER_NAME", "Harness")
-    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "harness@example.com")
-    subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
-    subprocess.run(["git", "add", "--all"], cwd=target, check=True)
-    subprocess.run(
-        ["git", "commit", "--quiet", "-m", "Target"], cwd=target, check=True
-    )
+    _init_repository(target, monkeypatch)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.chdir(target)
     terminal = Terminal()
