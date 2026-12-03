@@ -349,15 +349,19 @@ def _refactor_stops(before, after) -> bool:
     return _is_equal(before, after) or _is_missing(before, after)
 
 
+def _score_side(commit: str, files: list, counts: Path, prompt: Path, model):
+    """Clear the count file and score the files at the commit."""
+    counts.unlink(missing_ok=True)
+    return scoring.score(commit, files, counts, prompt, model)
+
+
 def _score_attempt(root: Path, before: str, after: str, files: list, model) -> tuple:
     """Score the touched files at the pre-refactor and new commits."""
     prompt = _PROMPT_DIR / _SCORE_PROMPT
-    before_counts = root / _BEFORE_COUNTS
-    after_counts = root / _AFTER_COUNTS
-    before_counts.unlink(missing_ok=True)
-    after_counts.unlink(missing_ok=True)
-    before_median = scoring.score(before, files, before_counts, prompt, model)
-    after_median = scoring.score(after, files, after_counts, prompt, model)
+    before_median = _score_side(
+        before, files, root / _BEFORE_COUNTS, prompt, model
+    )
+    after_median = _score_side(after, files, root / _AFTER_COUNTS, prompt, model)
     _record_median(root, "before", before_median)
     _record_median(root, "after", after_median)
     return before_median, after_median
