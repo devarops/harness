@@ -101,17 +101,32 @@ def _check_reported_result(reported, spec_name: str) -> None:
         raise ValueError(f"unknown criterion result in {spec_name}: {result}")
 
 
+def _check_result_count(criteria: list, spec) -> None:
+    """Reject reported criteria whose count differs from the TOML spec."""
+    if len(criteria) != len(spec.criteria):
+        raise ValueError(f"criterion count mismatch for {spec.name}")
+
+
+def _check_reported_criteria(criteria: list, spec) -> None:
+    """Reject each reported criterion that does not match its TOML criterion."""
+    for reported, criterion in zip(criteria, spec.criteria):
+        _check_reported_criterion(reported, criterion, spec.name)
+
+
+def _reported_results(criteria: list) -> list:
+    """Return the reported result of each criterion, in criterion order."""
+    return [reported[_RESULT] for reported in criteria]
+
+
 def _checked_results(criteria: list, spec) -> list:
     """Reject reported criteria that do not match the TOML spec.
 
     Returns:
         The reported results, in criterion order.
     """
-    if len(criteria) != len(spec.criteria):
-        raise ValueError(f"criterion count mismatch for {spec.name}")
-    for reported, criterion in zip(criteria, spec.criteria):
-        _check_reported_criterion(reported, criterion, spec.name)
-    return [reported[_RESULT] for reported in criteria]
+    _check_result_count(criteria, spec)
+    _check_reported_criteria(criteria, spec)
+    return _reported_results(criteria)
 
 
 def _named_spec(entry: dict, specs_by_name: dict):
