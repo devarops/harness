@@ -3637,6 +3637,33 @@ def test_tdd_exclusion_set_refuses_a_criterion_without_a_node():
         _excluded_nodes(report)
 
 
+def test_tdd_mutation_gate_refuses_a_non_pytest_criterion_among_failures(
+    tmp_path, monkeypatch
+):
+    from pathlib import Path
+
+    from harness import qed, spec
+    from harness import tdd as module
+
+    active = spec.Criterion("A", "pytest tests/test_a.py::test_a")
+    other = spec.Criterion("B", "shellspec spec/b.sh")
+    alpha = spec.Spec(
+        Path("specs/alpha.spec.toml"),
+        "alpha",
+        [active, other],
+    )
+    report = qed.Report({"alpha": alpha}, {"alpha": ["failed", "failed"]})
+    monkeypatch.setattr(module.qed, "verify", lambda container, specs: report)
+    monkeypatch.setattr(module, "_container", lambda root: "container")
+    monkeypatch.setattr(module, "_command_fails", lambda container, command: True)
+    monkeypatch.setattr(module, "_mutation_clean", lambda *arguments: True)
+
+    with pytest.raises(SystemExit) as exit_info:
+        module._mutation_gate(tmp_path, 10, "base", 0, active)
+
+    assert exit_info.value.code == 1
+
+
 def test_tdd_counts_survivors_in_the_mutation_results(
     tmp_path, monkeypatch
 ):
