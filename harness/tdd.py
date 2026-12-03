@@ -357,7 +357,12 @@ def _mutation_gate(
 ) -> int:
     """Reset the cycle and return the streak, or zero when it is kept."""
     container = _container(root)
-    nodes = _failing_criterion_nodes(container, criterion)
+    report = qed.verify(container, import_specs(root))
+    nodes = (
+        _excluded_nodes(report)
+        if len(report.failed) > 1
+        else _failing_criterion_nodes(container, criterion)
+    )
     variables = _mutation_scope(nodes, nodes)
     if _mutation_clean(container, variables):
         return 0
