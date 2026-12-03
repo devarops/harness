@@ -374,9 +374,7 @@ def _mutation_gate(
     _refuse_when(
         _criterion_passed(report, criterion) and report.failed,
         "Error: the active criterion passed while "
-        + ", ".join(
-            f"{name}: {description}" for name, description in report.failed
-        )
+        + ", ".join(map(": ".join, report.failed))
         + " failed.",
     )
     variables = _mutation_scope(nodes, nodes)
