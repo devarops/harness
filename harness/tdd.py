@@ -368,6 +368,11 @@ def _refactor_attempt(root: Path, max_passes: int, attempt: int, head: str, mode
     moved = git.head(root)
     if moved == head:
         return None
+    return _judge_refactor(root, head, moved, model)
+
+
+def _judge_refactor(root: Path, head: str, moved: str, model):
+    """Return the refactor commit when its score keeps it, or None."""
     files = git.commit_paths(root)
     _refuse_fixture_commit(files)
     before_median, after_median = _score_attempt(root, head, moved, files, model)
