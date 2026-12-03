@@ -2,7 +2,7 @@
 
 See `DESIGN.md` for the agreed design of the `harness tdd` loop.
 
-- [*] Refuse a green active criterion with another failure.
+- [x] Refuse a green active criterion with another failure.
       Test: with the active criterion green and another criterion red, the gate names the failing criterion and does not run `make mutants`; `make tests` passes.
 
 - [ ] Recompute the exclusion set after the survivor reset.
