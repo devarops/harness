@@ -78,7 +78,7 @@ def _check_target_inputs(root: Path) -> None:
 def _check_mutation_suite(root: Path) -> None:
     """Refuse a target whose mutation suite cannot judge mutants."""
     container = _container(root)
-    if not _has_mutants_target(container):
+    if not _make_passes(container, "--dry-run", "mutants"):
         _abort("Error: the mutants target is missing.")
     if not _mutation_clean(container):
         _abort("Error: mutants survive before the first pass.")
@@ -92,7 +92,7 @@ def _check_working_tree(root: Path) -> None:
 
 def _startup_gate(root: Path) -> None:
     """Refuse a run whose verification fails before the first pass."""
-    if not _verify_passes(_container(root)):
+    if not _make_passes(_container(root), "verify"):
         _abort("Error: make verify fails before the first pass.")
 
 
@@ -147,14 +147,9 @@ def _run_make(container: str, target: str, *arguments):
     return docker.run(container, command, docker.WORKDIR)
 
 
-def _verify_passes(container: str) -> bool:
-    """Return whether make verify passes in the container."""
-    return _run_make(container, "verify").returncode == 0
-
-
-def _tests_pass(container: str) -> bool:
-    """Return whether make tests passes in the container."""
-    return _run_make(container, "tests").returncode == 0
+def _make_passes(container: str, *arguments) -> bool:
+    """Return whether a make invocation exits zero."""
+    return _run_make(container, *arguments).returncode == 0
 
 
 def _required_pytest_node(command: str):
@@ -216,12 +211,12 @@ def _inner_loop(
     """Run inner cycles until the tests and the verification pass."""
     cycle = 0
     while True:
-        if _verify_passes(container):
+        if _make_passes(container, "verify"):
             return
         cycle = _run_until_kept(
             root, max_passes, pass_number, model, cycle, criterion
         )
-        if not _tests_pass(container):
+        if not _make_passes(container, "tests"):
             _abort("Error: make tests fails after the refactor.")
 
 
@@ -545,11 +540,6 @@ def _contains_all(text: str, *names: str) -> bool:
 def _prompt_exists(name: str) -> bool:
     """Return whether the named prompt exists."""
     return (_PROMPT_DIR / name).is_file()
-
-
-def _has_mutants_target(container: str) -> bool:
-    """Return whether make can dry-run the mutants target."""
-    return _run_make(container, "--dry-run", "mutants").returncode == 0
 
 
 def _container(root: Path) -> str:
