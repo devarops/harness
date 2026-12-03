@@ -406,14 +406,18 @@ def _judge_refactor(root: Path, head: str, moved: str, model):
 
 def _refuse_dirty_tree(root: Path) -> None:
     """Abort when a prompt left the working tree dirty."""
-    if git.changed_paths(root):
-        _abort("Error: a prompt left the working tree dirty.")
+    _refuse_when(
+        git.changed_paths(root),
+        "Error: a prompt left the working tree dirty.",
+    )
 
 
 def _refuse_fixture_commit(files: list) -> None:
     """Abort when the refactor committed a fixture."""
-    if _has_path(files, _is_fixture):
-        _abort("Error: the refactor committed a fixture.")
+    _refuse_when(
+        _has_path(files, _is_fixture),
+        "Error: the refactor committed a fixture.",
+    )
 
 
 def _refuse_when(violated: bool, message: str) -> None:
@@ -467,8 +471,10 @@ def _score_attempt(root: Path, before: str, after: str, files: list, model) -> t
 def _undo_refactor(root: Path) -> None:
     """Reset the refactor commit and refuse a dirty tree."""
     git.reset(root)
-    if git.changed_paths(root):
-        _abort("Error: the reset left the working tree dirty.")
+    _refuse_when(
+        git.changed_paths(root),
+        "Error: the reset left the working tree dirty.",
+    )
 
 
 def _record_median(root: Path, side: str, median) -> None:
