@@ -603,10 +603,9 @@ def _skip_owner(spec, diff_text: str, removed_line: str):
 
 def _removed_line_number(diff_text: str, removed_line: str) -> int:
     """Return the new-file line number where the removed line sat."""
-    for line_number, line in _diff_lines(diff_text):
-        if line == removed_line:
-            return line_number
-    raise ValueError(f"removed line is missing from the diff: {removed_line}")
+    lines = list(_diff_lines(diff_text))
+    texts = [line for _, line in lines]
+    return lines[texts.index(removed_line)][0]
 
 
 def _removes_one_skip(removed_lines: list) -> bool:
