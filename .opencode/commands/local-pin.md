@@ -12,6 +12,9 @@ red, so no Red test can show it.
 ## Task
 
 - Find the single `[*]` item and its `Test:` line.
+- Do not trust the caller or the pin marker. Re-derive the thorn from the
+  `Test:` line and probe the behavior yourself; a marker says only that a claim
+  was made, never that it holds.
 - If the tree holds the rejected, uncommitted test, discard it with
   `git restore .`. If anything else is modified, list it and stop.
 - Run `make tests` and confirm that all tests pass. Any failure: report and

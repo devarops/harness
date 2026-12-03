@@ -9,8 +9,11 @@ We are in the Fail sub-phase of the local TDD loop. Read
 
 - Find the single `[*]` item and its `Test:` line.
 - Run `make tests` and confirm that exactly one test fails.
-- If the tree is clean and exactly one test fails, the Red is committed: report
-  that the next command is `local-green` and stop.
+- If the tree is clean and exactly one test fails, the Red is committed. Print
+  this marker on its own line, report that the next command is `local-green`,
+  and stop:
+
+<green>ready</green>
 - Confirm that the only uncommitted changes are the new test and its fixtures.
   Anything else: list it and stop.
 - Confirm that the failure is an assertion or an interface absence inside the
@@ -29,8 +32,18 @@ We are in the Fail sub-phase of the local TDD loop. Read
   uncovered thorn for the item, and say which thorn. Accept it when no uncovered
   thorn remains; judge coverage over the whole suite by content, not by which
   item wrote a test.
-- On rejection, leave the tree untouched, report the reason, and stop for a
-  human. Do not commit and do not name a next command.
+- Before rejecting over an uncovered thorn, probe that thorn's behavior. A thorn
+  whose behavior already holds cannot be red, and the probe is the only proof of
+  it. Do not judge falsifiability from the test alone.
+- On rejection, leave the tree untouched and stop. When the probe shows the thorn
+  already holds, print this marker on its own line, after the reason:
+
+<pin>required</pin>
+
+  The marker is the one signal `/local-pin` accepts, and `/local-pin` still
+  re-derives the thorn. Print no marker when the behavior does not hold: that
+  thorn belongs to `local-red`, and a human reads the rejection.
+- Do not commit on rejection, and do not run another phase.
 - Stage only the test and its fixtures, and commit:
 
 🛑🧪 <expected behavior>
