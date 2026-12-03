@@ -167,19 +167,23 @@ def _command_fails(container: str, command: str) -> bool:
     return docker.run(container, [*_SHELL, command], docker.WORKDIR).returncode != 0
 
 
+def _criterion_nodes(criteria) -> list:
+    """Return the pytest node of each criterion, without repeats."""
+    required_nodes = (_required_pytest_node(criterion.verify) for criterion in criteria)
+    return list(dict.fromkeys(required_nodes))
+
+
 def _failing_criterion_nodes(container: str, criterion) -> list:
     """Return the node of a criterion whose verify fails, or no nodes."""
     command = criterion.verify
     if not _command_fails(container, command):
         return []
-    return [_required_pytest_node(command)]
+    return _criterion_nodes([criterion])
 
 
 def _excluded_nodes(report) -> list:
     """Return the node of every failed criterion, without repeats."""
-    criteria = report.failed_criteria
-    required_nodes = (_required_pytest_node(criterion.verify) for criterion in criteria)
-    return list(dict.fromkeys(required_nodes))
+    return _criterion_nodes(report.failed_criteria)
 
 
 def _is_survivor_line(line: str) -> bool:
