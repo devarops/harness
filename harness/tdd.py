@@ -256,14 +256,14 @@ def _run_cycle(
     cycle_base = git.head(root)
     _announce(root, f"--- TDD cycle {cycle} (ATDD {pass_number}/{max_passes}) ---")
     _run_prompt(root, "--- TDD Red ---", _RED_PROMPT, model)
-    if _has_production(git.changed_paths(root)):
+    if _has_path(git.changed_paths(root), _is_production):
         _abort("Error: the unit red changed production.")
     head = git.head(root)
     _run_prompt(root, "--- TDD Fail ---", _FAIL_PROMPT, model)
     if _added_production(root, head):
         _abort("Error: the unit fail committed production.")
     _run_prompt(root, "--- TDD Green ---", _GREEN_PROMPT, model)
-    if _has_test(git.commit_paths(root)):
+    if _has_path(git.commit_paths(root), _is_test):
         _abort("Error: the green phase changed a test.")
     streak = _mutation_gate(root, max_passes, cycle_base, streak, criterion)
     if streak:
@@ -314,7 +314,7 @@ def _refactor(root: Path, max_passes: int, model) -> None:
         if moved == head:
             return
         files = git.commit_paths(root)
-        if _has_fixture(files):
+        if _has_path(files, _is_fixture):
             _abort("Error: the refactor committed a fixture.")
         before_median, after_median = _score_attempt(root, head, moved, files, model)
         if _is_worse(before_median, after_median):
@@ -455,29 +455,26 @@ def _is_test(path: str) -> bool:
     return path.startswith(_TEST_DIRS)
 
 
-def _has_test(paths: list) -> bool:
-    """Return whether any path is a test."""
-    return any(_is_test(path) for path in paths)
-
-
 def _is_fixture(path: str) -> bool:
     """Return whether the path is a fixture."""
     return path.startswith(_FIXTURE_DIR)
 
 
-def _has_fixture(paths: list) -> bool:
-    """Return whether any path is a fixture."""
-    return any(_is_fixture(path) for path in paths)
+def _is_production(path: str) -> bool:
+    """Return whether the path is production."""
+    return not _is_test(path)
+
+
+def _has_path(paths: list, predicate) -> bool:
+    """Return whether any path satisfies the predicate."""
+    return any(predicate(path) for path in paths)
 
 
 def _added_production(root: Path, head: str) -> bool:
     """Return whether the prompt added a commit of production."""
-    return git.head(root) != head and _has_production(git.commit_paths(root))
-
-
-def _has_production(paths: list) -> bool:
-    """Return whether any path is not a test."""
-    return any(not _is_test(path) for path in paths)
+    return git.head(root) != head and _has_path(
+        git.commit_paths(root), _is_production
+    )
 
 
 def _count_with_noun(count: int, noun: str) -> str:
