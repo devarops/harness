@@ -243,6 +243,14 @@ def _excluded_nodes(report) -> list:
     return _criterion_nodes(report.failed_criteria)
 
 
+def _criterion_passed(report, criterion) -> bool:
+    """Return whether the report shows the criterion as passed."""
+    for spec in report.specs.values():
+        if criterion in spec.criteria:
+            return report.passed(spec, criterion)
+    return False
+
+
 def _is_survivor_line(line: str) -> bool:
     """Return whether a result line reports a surviving mutant."""
     return line.rstrip().endswith(_SURVIVED)
@@ -362,6 +370,14 @@ def _mutation_gate(
         _excluded_nodes(report)
         if len(report.failed) > 1
         else _failing_criterion_nodes(container, criterion)
+    )
+    _refuse_when(
+        _criterion_passed(report, criterion) and report.failed,
+        "Error: the active criterion passed while "
+        + ", ".join(
+            f"{name}: {description}" for name, description in report.failed
+        )
+        + " failed.",
     )
     variables = _mutation_scope(nodes, nodes)
     if _mutation_clean(container, variables):
