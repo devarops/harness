@@ -457,6 +457,22 @@ def _record_median(root: Path, side: str, median) -> None:
         _announce(root, f"--- TDD Median weakness count {side} {median:g} ---")
 
 
+def _changed_spec_path(root: Path) -> str:
+    """Return the one changed spec path, refusing any other change."""
+    changed_paths = git.changed_paths(root)
+    if len(changed_paths) != 1 or not changed_paths[0].startswith(_SPEC_DIR):
+        _abort("Error: acceptance must change exactly one spec.")
+    return changed_paths[0]
+
+
+def _removed_skip_line(diff_text: str) -> str:
+    """Return the one skip line the diff removed, refusing any other diff."""
+    removed_lines = _removed_lines(diff_text)
+    if not _removes_one_skip(removed_lines):
+        _abort("Error: acceptance must remove exactly one skip line.")
+    return removed_lines[0]
+
+
 def _pending_activation(root: Path) -> tuple:
     """Return the changed spec path, its spec, and the activated criterion.
 
@@ -469,16 +485,12 @@ def _pending_activation(root: Path) -> tuple:
     Raises:
         SystemExit: If the working tree does not hold exactly one removed skip.
     """
-    changed_paths = git.changed_paths(root)
-    if len(changed_paths) != 1 or not changed_paths[0].startswith(_SPEC_DIR):
-        _abort("Error: acceptance must change exactly one spec.")
+    path = _changed_spec_path(root)
     diff_text = git.diff(root)
-    removed_lines = _removed_lines(diff_text)
-    if not _removes_one_skip(removed_lines):
-        _abort("Error: acceptance must remove exactly one skip line.")
-    spec = _spec_by_path(root, changed_paths[0])
-    criterion = _skip_owner(spec, diff_text, removed_lines[0])
-    return changed_paths[0], spec, criterion
+    removed_line = _removed_skip_line(diff_text)
+    spec = _spec_by_path(root, path)
+    criterion = _skip_owner(spec, diff_text, removed_line)
+    return path, spec, criterion
 
 
 def _commit_activation(root: Path, report: str) -> tuple:
