@@ -93,11 +93,16 @@ def _parse_criterion(item):
 def _check_required_fields(criteria, path):
     """Reject a criterion that lacks a required field."""
     for criterion in criteria:
-        if _DESCRIPTION not in criterion:
-            raise ValueError(f"criterion without a description in {path}")
-        if _VERIFY not in criterion:
-            raise ValueError(f"criterion without a verify block in {path}")
-        _check_run_command(criterion[_VERIFY], path)
+        _check_criterion_fields(criterion, path)
+
+
+def _check_criterion_fields(criterion, path):
+    """Reject a criterion table that lacks a required field."""
+    if _DESCRIPTION not in criterion:
+        raise ValueError(f"criterion without a description in {path}")
+    if _VERIFY not in criterion:
+        raise ValueError(f"criterion without a verify block in {path}")
+    _check_run_command(criterion[_VERIFY], path)
 
 
 def _check_run_command(verify, path):
