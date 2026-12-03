@@ -579,20 +579,15 @@ def _commit_activation(root: Path, report: str) -> tuple:
     return spec, criterion
 
 
-def _is_diff_header(line: str) -> bool:
-    """Return whether the diff line is a file header."""
-    return line.startswith(("---", "+++"))
-
-
-def _hunk_start(line: str):
-    """Return the new-file line number a hunk header starts, or None."""
+def _line_start(line: str, line_number):
+    """Return the new-file line a header starts, or the current line number."""
     hunk = _HUNK_HEADER.match(line)
-    return int(hunk.group(1)) if hunk else None
+    return int(hunk.group(1)) if hunk else line_number
 
 
 def _skips_diff_line(line_number, line: str) -> bool:
-    """Return whether the line sits outside a hunk or is a file header."""
-    return line_number is None or _is_diff_header(line)
+    """Return whether the line sits outside a hunk or is a diff header."""
+    return line_number is None or line.startswith(("---", "+++", "@@"))
 
 
 def _advanced_line_number(line_number: int, line: str) -> int:
@@ -610,10 +605,7 @@ def _diff_lines(diff_text: str):
     """
     line_number = None
     for line in diff_text.splitlines():
-        hunk_start = _hunk_start(line)
-        if hunk_start is not None:
-            line_number = hunk_start
-            continue
+        line_number = _line_start(line, line_number)
         if _skips_diff_line(line_number, line):
             continue
         yield line_number, line
