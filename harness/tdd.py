@@ -261,14 +261,19 @@ def _inner_loop(
 ) -> None:
     """Run inner cycles until the tests and the verification pass."""
     cycle = 0
-    while True:
-        if _make_passes(container, "verify"):
-            return
+    while not _make_passes(container, "verify"):
         cycle = _run_until_kept(
             root, max_passes, pass_number, model, cycle, criterion
         )
-        if not _make_passes(container, "tests"):
-            _abort("Error: make tests fails after the refactor.")
+        _check_tests(container)
+
+
+def _check_tests(container: str) -> None:
+    """Abort when the tests fail after an inner cycle."""
+    _refuse_when(
+        not _make_passes(container, "tests"),
+        "Error: make tests fails after the refactor.",
+    )
 
 
 def _run_until_kept(
