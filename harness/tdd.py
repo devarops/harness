@@ -209,21 +209,16 @@ def _survivor_count(output: str) -> int:
     return sum(1 for line in output.splitlines() if _is_survivor_line(line))
 
 
-def _mutation_variables(name: str, nodes) -> list:
-    """Return the make variables that name each node under the same name."""
-    return [f"{name}={node}" for node in nodes]
-
-
 def _excluded_mutation_variables(nodes) -> list:
     """Return the make variables that exclude the nodes from a mutation run."""
-    return _mutation_variables("EXCLUDE", nodes)
+    return [f"EXCLUDE={node}" for node in nodes]
 
 
 def _mutation_scope(excluded_nodes, active_nodes) -> list:
     """Return the make variables that exclude nodes and activate others."""
-    return _excluded_mutation_variables(excluded_nodes) + _mutation_variables(
-        "ACTIVE", active_nodes
-    )
+    return _excluded_mutation_variables(excluded_nodes) + [
+        f"ACTIVE={node}" for node in active_nodes
+    ]
 
 
 def _mutation_output(container: str, variables=()) -> str:
