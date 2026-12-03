@@ -2,10 +2,7 @@
 
 See `DESIGN.md` for the agreed design of the `harness tdd` loop.
 
-- [x] Exclude every failed criterion at the gate.
-      Test: with the active criterion red and another criterion red, the gate passes both nodes and counts the survivors; `make tests` passes.
-
-- [ ] Refuse a green active criterion with another failure.
+- [*] Refuse a green active criterion with another failure.
       Test: with the active criterion green and another criterion red, the gate names the failing criterion and does not run `make mutants`; `make tests` passes.
 
 - [ ] Recompute the exclusion set after the survivor reset.
