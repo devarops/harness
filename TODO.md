@@ -2,7 +2,7 @@
 
 See `DESIGN.md` for the agreed design of the `harness tdd` loop.
 
-- [*] Pass the exclusion set to make mutants.
+- [x] Pass the exclusion set to make mutants.
       Test: the mutants helper passes `EXCLUDE="node1 node2"` as one argument; an empty set passes no `EXCLUDE`; `make tests` passes.
 
 - [ ] Exclude every failed criterion at the gate.
