@@ -135,10 +135,23 @@ def _activation(root: Path, container: str, output: str):
 
 def _acceptance_red(root: Path, model) -> None:
     """Run the acceptance red and refuse a production commit."""
+    _run_prompt_without_production(
+        root,
+        "=== ATDD Red ===",
+        _ACCEPTANCE_RED_PROMPT,
+        model,
+        "Error: the acceptance red committed production.",
+    )
+
+
+def _run_prompt_without_production(
+    root: Path, header: str, name: str, model, message: str
+) -> None:
+    """Run a prompt and refuse a commit of production."""
     head = git.head(root)
-    _run_prompt(root, "=== ATDD Red ===", _ACCEPTANCE_RED_PROMPT, model)
+    _run_prompt(root, header, name, model)
     if _added_production(root, head):
-        _abort("Error: the acceptance red committed production.")
+        _abort(message)
 
 
 def _run_make(container: str, target: str, *arguments):
@@ -269,10 +282,13 @@ def _run_cycle(
     _run_prompt(root, "--- TDD Red ---", _RED_PROMPT, model)
     if _has_path(git.changed_paths(root), _is_production):
         _abort("Error: the unit red changed production.")
-    head = git.head(root)
-    _run_prompt(root, "--- TDD Fail ---", _FAIL_PROMPT, model)
-    if _added_production(root, head):
-        _abort("Error: the unit fail committed production.")
+    _run_prompt_without_production(
+        root,
+        "--- TDD Fail ---",
+        _FAIL_PROMPT,
+        model,
+        "Error: the unit fail committed production.",
+    )
     _run_prompt(root, "--- TDD Green ---", _GREEN_PROMPT, model)
     if _has_path(git.commit_paths(root), _is_test):
         _abort("Error: the green phase changed a test.")
