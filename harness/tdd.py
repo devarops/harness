@@ -283,8 +283,10 @@ def _run_cycle(
     cycle_base = git.head(root)
     _announce(root, f"--- TDD cycle {cycle} (ATDD {pass_number}/{max_passes}) ---")
     _run_prompt(root, "--- TDD Red ---", _RED_PROMPT, model)
-    if _has_path(git.changed_paths(root), _is_production):
-        _abort("Error: the unit red changed production.")
+    _refuse_when(
+        _has_path(git.changed_paths(root), _is_production),
+        "Error: the unit red changed production.",
+    )
     _run_prompt_without_production(
         root,
         "--- TDD Fail ---",
@@ -293,8 +295,10 @@ def _run_cycle(
         "Error: the unit fail committed production.",
     )
     _run_prompt(root, "--- TDD Green ---", _GREEN_PROMPT, model)
-    if _has_path(git.commit_paths(root), _is_test):
-        _abort("Error: the green phase changed a test.")
+    _refuse_when(
+        _has_path(git.commit_paths(root), _is_test),
+        "Error: the green phase changed a test.",
+    )
     streak = _mutation_gate(root, max_passes, cycle_base, streak, criterion)
     if streak:
         return streak
@@ -385,6 +389,12 @@ def _refuse_fixture_commit(files: list) -> None:
     """Abort when the refactor committed a fixture."""
     if _has_path(files, _is_fixture):
         _abort("Error: the refactor committed a fixture.")
+
+
+def _refuse_when(violated: bool, message: str) -> None:
+    """Abort with the message when the phase violated its boundary."""
+    if violated:
+        _abort(message)
 
 
 def _is_missing(before, after) -> bool:
