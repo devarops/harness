@@ -219,9 +219,11 @@ def _excluded_mutation_variables(nodes) -> list:
     return _mutation_variables("EXCLUDE", nodes)
 
 
-def _mutation_scope(nodes) -> list:
-    """Return the make variables that scope a mutation run to the nodes."""
-    return _excluded_mutation_variables(nodes) + _mutation_variables("ACTIVE", nodes)
+def _mutation_scope(excluded_nodes, active_nodes) -> list:
+    """Return the make variables that exclude nodes and activate others."""
+    return _excluded_mutation_variables(excluded_nodes) + _mutation_variables(
+        "ACTIVE", active_nodes
+    )
 
 
 def _mutation_output(container: str, variables=()) -> str:
@@ -304,7 +306,7 @@ def _mutation_gate(
     """Reset the cycle and return the streak, or zero when it is kept."""
     container = _container(root)
     nodes = _failing_criterion_nodes(container, criterion)
-    variables = _mutation_scope(nodes)
+    variables = _mutation_scope(nodes, nodes)
     if _mutation_clean(container, variables):
         return 0
     streak += 1
