@@ -479,6 +479,24 @@ def _is_diff_header(line: str) -> bool:
     return line.startswith(("---", "+++"))
 
 
+def _hunk_start(line: str):
+    """Return the new-file line number a hunk header starts, or None."""
+    hunk = _HUNK_HEADER.match(line)
+    return int(hunk.group(1)) if hunk else None
+
+
+def _skips_diff_line(line_number, line: str) -> bool:
+    """Return whether the line sits outside a hunk or is a file header."""
+    return line_number is None or _is_diff_header(line)
+
+
+def _advanced_line_number(line_number: int, line: str) -> int:
+    """Return the next new-file line number after a reported line."""
+    if line.startswith("-"):
+        return line_number
+    return line_number + 1
+
+
 def _diff_lines(diff_text: str):
     """Yield the new-file line number and text of each diff line inside a hunk.
 
@@ -487,15 +505,14 @@ def _diff_lines(diff_text: str):
     """
     line_number = None
     for line in diff_text.splitlines():
-        hunk = _HUNK_HEADER.match(line)
-        if hunk:
-            line_number = int(hunk.group(1))
+        hunk_start = _hunk_start(line)
+        if hunk_start is not None:
+            line_number = hunk_start
             continue
-        if line_number is None or _is_diff_header(line):
+        if _skips_diff_line(line_number, line):
             continue
         yield line_number, line
-        if not line.startswith("-"):
-            line_number += 1
+        line_number = _advanced_line_number(line_number, line)
 
 
 def _removed_lines(diff_text: str) -> list:
