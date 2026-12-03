@@ -407,8 +407,18 @@ def _record_median(root: Path, side: str, median) -> None:
         _announce(root, f"--- TDD Median weakness count {side} {median:g} ---")
 
 
-def _commit_activation(root: Path, report: str) -> tuple:
-    """Commit the activation acceptance left behind."""
+def _pending_activation(root: Path) -> tuple:
+    """Return the changed spec path, its spec, and the activated criterion.
+
+    Args:
+        root: The repository root.
+
+    Returns:
+        The changed spec path, its spec, and the criterion the removed skip names.
+
+    Raises:
+        SystemExit: If the working tree does not hold exactly one removed skip.
+    """
     changed_paths = git.changed_paths(root)
     if len(changed_paths) != 1 or not changed_paths[0].startswith(_SPEC_DIR):
         _abort("Error: acceptance must change exactly one spec.")
@@ -418,7 +428,13 @@ def _commit_activation(root: Path, report: str) -> tuple:
         _abort("Error: acceptance must remove exactly one skip line.")
     spec = _spec_by_path(root, changed_paths[0])
     criterion = _skip_owner(spec, diff_text, removed_lines[0])
-    git.add(root, changed_paths[0])
+    return changed_paths[0], spec, criterion
+
+
+def _commit_activation(root: Path, report: str) -> tuple:
+    """Commit the activation acceptance left behind."""
+    path, spec, criterion = _pending_activation(root)
+    git.add(root, path)
     git.commit(root, commit.activation_message(criterion, report))
     return spec, criterion
 
