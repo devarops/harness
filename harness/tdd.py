@@ -197,10 +197,14 @@ def _survivor_count(output: str) -> int:
     return sum(1 for line in output.splitlines() if _is_survivor_line(line))
 
 
+def _mutation_variables(node) -> list:
+    """Return the make variables that scope a mutation run to one active node."""
+    return [f"ACTIVE={node}"] if node else []
+
+
 def _mutation_clean(container: str, node=None) -> bool:
     """Return whether make mutants reports no surviving mutant."""
-    arguments = [f"ACTIVE={node}"] if node else []
-    completed = _run_make(container, "mutants", *arguments)
+    completed = _run_make(container, "mutants", *_mutation_variables(node))
     if completed.returncode != 0:
         _abort("Error: the mutation suite could not start.")
     return _survivor_count(completed.stdout) == 0
