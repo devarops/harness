@@ -73,21 +73,42 @@ class Report:
         )
 
 
+class _PayloadError:
+    """Translate a malformed payload into a ValueError."""
+
+    def __init__(self, output: str) -> None:
+        self.output = output
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, error, traceback):
+        messages = {
+            json.JSONDecodeError: f"unreadable qed payload: {self.output}",
+            TypeError: f"payload without specs: {self.output}",
+        }
+        translations = {
+            type(None): lambda: False,
+            json.JSONDecodeError: lambda: _raise_payload_error(messages[kind], error),
+            TypeError: lambda: _raise_payload_error(messages[kind], error),
+        }
+        return translations.get(kind, lambda: False)()
+
+
+def _raise_payload_error(message: str, error: Exception) -> None:
+    """Raise a ValueError with the message, chained from the error."""
+    raise ValueError(message) from error
+
+
 def _parse_payload(output: str):
     """Return the report declared by a captured qed payload.
 
     Raises:
         ValueError: If the output is not JSON or declares no specs list.
     """
-    messages = {
-        json.JSONDecodeError: f"unreadable qed payload: {output}",
-        TypeError: f"payload without specs: {output}",
-    }
-    try:
+    with _PayloadError(output):
         payload = json.loads(output)
         payload.get(_SPECS) + []
-    except (json.JSONDecodeError, TypeError) as error:
-        raise ValueError(messages[type(error)]) from error
     return payload
 
 
