@@ -1,6 +1,7 @@
 """Run git commands in the target repository."""
 
 import subprocess
+from operator import itemgetter
 from pathlib import Path
 
 _STATUS_COMMAND = ("git", "status", "--porcelain")
@@ -14,6 +15,7 @@ _PREVIOUS_COMMIT = "HEAD~1"
 _CLEAN_COMMAND = ("git", "clean", "--force", "-d")
 _FAILURE_EXIT_CODE = 1
 _STATUS_PREFIX_LENGTH = 3
+_PATH_SLICE = slice(_STATUS_PREFIX_LENGTH, None)
 
 
 def status(root: Path) -> list:
@@ -84,7 +86,7 @@ def changed_paths(root: Path) -> list:
     Raises:
         SystemExit: If git cannot report the status.
     """
-    return [entry[_STATUS_PREFIX_LENGTH:] for entry in status(root)]
+    return list(map(itemgetter(_PATH_SLICE), status(root)))
 
 
 def commit_paths(root: Path) -> list:
