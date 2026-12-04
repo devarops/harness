@@ -399,10 +399,11 @@ def _run_cycle(
         "Error: the green phase changed a test.",
     )
     streak = _mutation_gate(root, max_passes, cycle_base, streak, criterion)
-    if streak:
-        return streak
-    _refactor(root, max_passes, model)
-    return 0
+    outcomes = {
+        0: lambda: _refactor(root, max_passes, model),
+    }
+    outcomes.get(streak, lambda: None)()
+    return streak
 
 
 def _mutation_nodes(container: str, report, criterion) -> list:
