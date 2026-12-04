@@ -185,9 +185,8 @@ def _activation(root: Path, container: str, output: str):
         "Error: more than one unskipped criterion fails.",
     )
     spec, criterion = _commit_activation(root, output)
-    if report.passed(spec, criterion):
-        return None
-    return criterion
+    outcomes = {True: None, False: criterion}
+    return outcomes[report.passed(spec, criterion)]
 
 
 def _acceptance_red(root: Path, model) -> None:
