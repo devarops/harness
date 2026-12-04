@@ -103,10 +103,12 @@ def _check_reported_description(reported, criterion, spec_name: str) -> None:
 def _check_reported_result(reported, spec_name: str) -> None:
     """Reject a reported result that is missing or unknown."""
     result = reported.get(_RESULT)
-    if result is None:
-        raise ValueError(f"criterion without a result in {spec_name}")
     if result not in _RESULTS:
-        raise ValueError(f"unknown criterion result in {spec_name}: {result}")
+        messages = {None: f"criterion without a result in {spec_name}"}
+        detail = messages.get(
+            result, f"unknown criterion result in {spec_name}: {result}"
+        )
+        raise ValueError(detail)
 
 
 def _check_result_count(criteria: list, spec) -> None:
