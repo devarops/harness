@@ -522,19 +522,36 @@ def _refactor_change(before, after) -> int:
     return (after > before) - (after < before)
 
 
-def _score_side(commit: str, files: list, counts: Path, prompt: Path, model):
+def _score_side(
+    container: str, commit: str, files: list, counts: Path, prompt: Path, model
+):
     """Clear the count file and score the files at the commit."""
     counts.unlink(missing_ok=True)
+    made = _make_score(container, commit)
+    if made is not None:
+        return made
     return scoring.score(commit, files, counts, prompt, model)
+
+
+def _make_score(container: str, commit: str):
+    """Return the score make prints for the commit, or None without one."""
+    if not docker.exists(container):
+        return None
+    completed = _run_make(container, "score", f"COMMIT={commit}")
+    match = re.search(scoring._SCORE_PATTERN, completed.stdout)
+    return float(match.group(1)) if match else None
 
 
 def _score_attempt(root: Path, before: str, after: str, files: list, model) -> tuple:
     """Score the touched files at the pre-refactor and new commits."""
     prompt = _PROMPT_DIR / _SCORE_PROMPT
+    container = _container(root)
     before_median = _score_side(
-        before, files, root / _BEFORE_COUNTS, prompt, model
+        container, before, files, root / _BEFORE_COUNTS, prompt, model
     )
-    after_median = _score_side(after, files, root / _AFTER_COUNTS, prompt, model)
+    after_median = _score_side(
+        container, after, files, root / _AFTER_COUNTS, prompt, model
+    )
     _record_median(root, "before", before_median)
     _record_median(root, "after", after_median)
     return before_median, after_median

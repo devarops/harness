@@ -9,10 +9,22 @@ _FAILURE_EXIT_CODE = 1
 WORKDIR = Path("/workdir")
 
 
+def exists(container: str) -> bool:
+    """Return whether the development container exists.
+
+    Args:
+        container: The container name.
+
+    Returns:
+        Whether docker can inspect the container.
+    """
+    inspected = subprocess.run([*_INSPECT_COMMAND, container], capture_output=True)
+    return inspected.returncode == 0
+
+
 def _require_container(container: str) -> None:
     """Stop when the development container is missing."""
-    inspected = subprocess.run([*_INSPECT_COMMAND, container], capture_output=True)
-    if inspected.returncode != 0:
+    if not exists(container):
         raise SystemExit(_FAILURE_EXIT_CODE)
 
 
