@@ -140,10 +140,9 @@ def _checked_results(criteria: list, spec) -> list:
 def _named_spec(entry: dict, specs_by_name: dict):
     """Return the spec an entry names, rejecting a missing or unknown name."""
     name = entry.get(_SPEC)
-    if name is None:
-        raise ValueError(f"entry without a spec name: {entry}")
     if name not in specs_by_name:
-        raise ValueError(f"unknown spec name: {name}")
+        messages = {None: f"entry without a spec name: {entry}"}
+        raise ValueError(messages.get(name, f"unknown spec name: {name}"))
     return specs_by_name[name]
 
 
