@@ -2,7 +2,7 @@
 
 See `DESIGN.md` for the agreed design of the `harness tdd` loop.
 
-- [*] Report a red baseline apart from a tool failure.
+- [x] Report a red baseline apart from a tool failure.
       Test: a nonzero run whose output contains `Failed to run clean test` reports a red baseline; any other nonzero run reports a tool failure; `make tests` passes.
 
 - [ ] Score the refactor with make score.
