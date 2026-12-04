@@ -65,6 +65,7 @@ def _preflight(root: Path) -> None:
     """Refuse a target that cannot run."""
     _check_target_inputs(root)
     _check_mutation_suite(root)
+    _check_score_suite(root)
     _check_working_tree(root)
 
 
@@ -123,6 +124,14 @@ def _check_mutation_suite(root: Path) -> None:
     _refuse_when(
         not _mutation_clean(container),
         "Error: mutants survive before the first pass.",
+    )
+
+
+def _check_score_suite(root: Path) -> None:
+    """Refuse a target whose score target cannot run."""
+    _refuse_when(
+        not _make_passes(_container(root), "--dry-run", "score"),
+        "Error: the score target is missing.",
     )
 
 
