@@ -5223,3 +5223,24 @@ def test_excluded_mutation_variables_joins_the_nodes_into_one_exclude():
     assert _excluded_mutation_variables(["tests/test_a.py::test_a", "tests/test_b.py::test_b"]) == [
         "EXCLUDE=tests/test_a.py::test_a tests/test_b.py::test_b"
     ]
+
+
+def test_tdd_reports_a_tool_failure_for_a_case_mismatched_baseline_marker(
+    monkeypatch, capsys
+):
+    from subprocess import CompletedProcess
+
+    from harness import tdd as module
+
+    monkeypatch.setattr(
+        module,
+        "_run_make",
+        lambda *arguments: CompletedProcess(
+            [], 1, "failed to run clean test\n", ""
+        ),
+    )
+
+    with pytest.raises(SystemExit):
+        module._mutation_output("container")
+
+    assert "tool failure" in capsys.readouterr().out
