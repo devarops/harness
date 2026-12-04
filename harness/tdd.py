@@ -589,8 +589,13 @@ def _undo_refactor(root: Path) -> None:
 
 def _record_median(root: Path, side: str, median) -> None:
     """Write the median of one side to the log unless it is missing."""
-    if median is not None:
-        _announce(root, f"--- TDD Median weakness count {side} {median:g} ---")
+    outcomes = {
+        True: lambda: None,
+        False: lambda: _announce(
+            root, f"--- TDD Median weakness count {side} {median:g} ---"
+        ),
+    }
+    outcomes[median is None]()
 
 
 def _changed_spec_path(root: Path) -> str:
