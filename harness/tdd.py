@@ -609,13 +609,17 @@ def _diff_lines(diff_text: str):
     Yields:
         The line number in the new file and the line text.
     """
-    line_number = None
-    for line in diff_text.splitlines():
-        line_number = _line_start(line, line_number)
-        if _skips_diff_line(line_number, line):
-            continue
-        yield line_number, line
-        line_number = _advanced_line_number(line_number, line)
+    lines = diff_text.splitlines()
+    starts = itertools.accumulate(
+        itertools.chain([None], lines),
+        lambda number, line: (
+            _line_start(line, number)
+            if _skips_diff_line(_line_start(line, number), line)
+            else _advanced_line_number(_line_start(line, number), line)
+        ),
+    )
+    pairs = zip(starts, lines)
+    return filter(lambda pair: not _skips_diff_line(*pair), pairs)
 
 
 def _removed_lines(diff_text: str) -> list:
