@@ -2,7 +2,7 @@
 
 See `DESIGN.md` for the agreed design of the `harness tdd` loop.
 
-- [*] Recompute the exclusion set after the survivor reset.
+- [x] Recompute the exclusion set after the survivor reset.
       Test: after a reset, the recheck runs `make mutants` with the criteria that are red in the restored state; `make tests` passes.
 
 - [ ] Report a red baseline apart from a tool failure.
