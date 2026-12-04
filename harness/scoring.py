@@ -28,16 +28,25 @@ def score(
     Returns:
         The median of the valid counts, or None when none is valid.
     """
-    text = (
+    counts = _valid_counts(_score_text(prompt, commit, files), model)
+    _record_counts(counts, count_file)
+    return float(median(counts)) if counts else None
+
+
+def _score_text(prompt: Path, commit: str, files: list) -> str:
+    """Return the score prompt with the commit and files appended."""
+    return (
         prompt.read_text()
         + f"\n\nCommit: {commit}\nFiles:\n"
         + "\n".join(files)
     )
-    counts = _valid_counts(text, model)
+
+
+def _record_counts(counts: list, count_file) -> None:
+    """Append the valid counts to the count file, unless there are none."""
     if counts and count_file is not None:
         with count_file.open("a") as handle:
             handle.write("".join(map("{}\n".format, counts)))
-    return float(median(counts)) if counts else None
 
 
 def _valid_counts(text: str, model) -> list:
