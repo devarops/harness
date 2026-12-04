@@ -411,17 +411,19 @@ def _mutation_gate(
     report = qed.verify(container, import_specs(root))
     nodes = _mutation_nodes(container, report, criterion)
     _refuse_when(
-        _criterion_passed(report, criterion) and report.failed,
+        all((_criterion_passed(report, criterion), report.failed)),
         "Error: the active criterion passed while "
         + ", ".join(map(": ".join, report.failed))
         + " failed.",
     )
     variables = _mutation_scope(nodes, nodes)
-    if _mutation_clean(container, variables):
-        return 0
-    return _reject_mutation_cycle(
-        root, container, cycle_base, criterion, streak, max_passes
-    )
+    outcomes = {
+        True: lambda: 0,
+        False: lambda: _reject_mutation_cycle(
+            root, container, cycle_base, criterion, streak, max_passes
+        ),
+    }
+    return outcomes[_mutation_clean(container, variables)]()
 
 
 def _reject_mutation_cycle(
