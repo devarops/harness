@@ -5502,3 +5502,37 @@ def test_tdd_aborts_when_the_score_dry_run_fails(tmp_path, monkeypatch):
         module.tdd()
 
     assert exit_info.value.code == 1
+
+
+def test_tdd_refactor_writes_no_count_file_with_make_score(tmp_path, monkeypatch):
+    from harness.tdd import _refactor
+
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "notes.txt").write_text("start\n")
+    (target / ".gitignore").write_text("harness.log\n")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    pi = bin_dir / "pi"
+    pi.write_text(
+        "#!/bin/sh\n"
+        'case "$*" in\n'
+        '  *"We are now in the Refactor phase"*)\n'
+        '    printf "more\\n" >> notes.txt\n'
+        "    git add notes.txt\n"
+        '    git commit -m "Refactor notes" >/dev/null\n'
+        "    exit 0 ;;\n"
+        "esac\n"
+        "exit 0\n"
+    )
+    pi.chmod(0o755)
+    _init_repository(target, monkeypatch)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+    monkeypatch.chdir(target)
+    monkeypatch.setattr("harness.tdd.docker.exists", lambda container: True)
+    monkeypatch.setattr("harness.tdd._make_score", lambda *arguments: 1.0)
+
+    _refactor(target, 1, None)
+
+    before, after = target / "score-before.txt", target / "score-after.txt"
+    assert (before.exists(), after.exists()) == (False, False)
