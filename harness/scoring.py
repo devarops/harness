@@ -3,6 +3,7 @@
 import itertools
 import re
 from pathlib import Path
+from statistics import median
 from typing import Optional
 
 from harness import prompts
@@ -36,7 +37,7 @@ def score(
         return None
     with count_file.open("a") as handle:
         handle.write("".join(map("{}\n".format, counts)))
-    return _median(counts)
+    return float(median(counts))
 
 
 def _valid_counts(text: str, model) -> list:
@@ -45,11 +46,3 @@ def _valid_counts(text: str, model) -> list:
     matches = map(re.search, itertools.repeat(_SCORE_PATTERN), outputs)
     return list(map(lambda match: int(match.group(1)), filter(None, matches)))
 
-
-def _median(counts: list) -> float:
-    """Return the standard median of the counts."""
-    ordered = sorted(counts)
-    middle = len(ordered) // 2
-    if len(ordered) % 2:
-        return float(ordered[middle])
-    return (ordered[middle - 1] + ordered[middle]) / 2
