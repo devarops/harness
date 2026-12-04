@@ -5,7 +5,7 @@ import re
 import sys
 import threading
 from collections import deque
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from operator import attrgetter, itemgetter
 from pathlib import Path
 
@@ -806,10 +806,11 @@ def _spin_frames(stop: threading.Event) -> None:
 @contextmanager
 def _waiting():
     """Cycle frames on the terminal while the caller waits."""
-    if not sys.stdout.isatty():
-        yield
-        return
-    with _spinning():
+    waiters = {
+        True: _spinning,
+        False: nullcontext,
+    }
+    with waiters[sys.stdout.isatty()]():
         yield
 
 
