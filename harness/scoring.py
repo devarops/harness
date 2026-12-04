@@ -1,5 +1,6 @@
 """Score a commit against the quality practices."""
 
+import itertools
 import re
 from pathlib import Path
 from typing import Optional
@@ -40,13 +41,9 @@ def score(
 
 def _valid_counts(text: str, model) -> list:
     """Run the score prompt and return the valid counts it prints."""
-    counts = []
-    for _ in range(_RUNS):
-        result = prompts.run_text(text, model)
-        match = re.search(_SCORE_PATTERN, result.output)
-        if match:
-            counts.append(int(match.group(1)))
-    return counts
+    outputs = map(lambda _: prompts.run_text(text, model).output, range(_RUNS))
+    matches = map(re.search, itertools.repeat(_SCORE_PATTERN), outputs)
+    return list(map(lambda match: int(match.group(1)), filter(None, matches)))
 
 
 def _median(counts: list) -> float:
