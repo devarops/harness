@@ -1,6 +1,7 @@
 """Read the acceptance specifications."""
 
 import re
+from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -93,8 +94,10 @@ def _parse_criterion(item):
 
 def _check_required_fields(criteria, path):
     """Reject a criterion that lacks a required field."""
-    for criterion in criteria:
-        _check_criterion_fields(criterion, path)
+    deque(
+        map(lambda criterion: _check_criterion_fields(criterion, path), criteria),
+        maxlen=0,
+    )
 
 
 def _check_criterion_fields(criterion, path):
