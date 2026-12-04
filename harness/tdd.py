@@ -818,5 +818,7 @@ def _container(root: Path) -> str:
 
 def _gitignore(root: Path) -> str:
     """Return the target gitignore text, or an empty string without one."""
-    ignore = root / _GITIGNORE
-    return ignore.read_text() if ignore.is_file() else ""
+    return next(
+        map(Path.read_text, filter(Path.is_file, [root / _GITIGNORE])),
+        "",
+    )
