@@ -121,11 +121,6 @@ def _check_reported_criteria(criteria: list, spec) -> None:
         _check_reported_criterion(reported, criterion, spec.name)
 
 
-def _reported_results(criteria: list) -> list:
-    """Return the reported result of each criterion, in criterion order."""
-    return [reported[_RESULT] for reported in criteria]
-
-
 def _checked_results(criteria: list, spec) -> list:
     """Reject reported criteria that do not match the TOML spec.
 
@@ -134,7 +129,7 @@ def _checked_results(criteria: list, spec) -> list:
     """
     _check_result_count(criteria, spec)
     _check_reported_criteria(criteria, spec)
-    return _reported_results(criteria)
+    return list(map(itemgetter(_RESULT), criteria))
 
 
 def _named_spec(entry: dict, specs_by_name: dict):
