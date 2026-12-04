@@ -1,8 +1,8 @@
 """Run qed and read its verification report."""
 
 import json
-from collections import defaultdict
 from dataclasses import dataclass
+from itertools import chain, repeat
 from operator import itemgetter
 
 from harness import docker
@@ -50,11 +50,18 @@ class Report:
 
     def _criteria_with_result(self, result: str) -> list:
         """Return the spec name and criterion for each criterion with this result."""
-        grouped = defaultdict(list)
-        for name, results in self.results.items():
-            for criterion, actual in zip(self.specs[name].criteria, results):
-                grouped[actual].append((name, criterion))
-        return grouped[result]
+        rows = chain.from_iterable(
+            map(
+                lambda item: zip(
+                    repeat(item[0]),
+                    self.specs[item[0]].criteria,
+                    item[1],
+                ),
+                self.results.items(),
+            )
+        )
+        matched = filter(lambda row: row[2] == result, rows)
+        return list(map(itemgetter(0, 1), matched))
 
     def _named_descriptions(self, result: str) -> list:
         """Return the spec name and description of each criterion with this result."""
