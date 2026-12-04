@@ -534,9 +534,11 @@ def _refuse_when(violated: bool, message: str) -> None:
 
 def _refactor_change(before, after) -> int:
     """Return the direction of the medians: 1 worse, -1 better, 0 otherwise."""
-    if None in (before, after):
-        return 0
-    return (after > before) - (after < before)
+    outcomes = {
+        True: lambda: 0,
+        False: lambda: (after > before) - (after < before),
+    }
+    return outcomes[None in (before, after)]()
 
 
 def _score_side(
