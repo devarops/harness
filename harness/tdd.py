@@ -667,8 +667,7 @@ def _commit_activation(root: Path, report: str) -> tuple:
 
 def _line_start(line: str, line_number):
     """Return the new-file line a header starts, or the current line number."""
-    hunk = _HUNK_HEADER.match(line)
-    return int(hunk.group(1)) if hunk else line_number
+    return next(map(int, _HUNK_HEADER.findall(line)), line_number)
 
 
 def _skips_diff_line(line_number, line: str) -> bool:
