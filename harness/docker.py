@@ -3,9 +3,10 @@
 import subprocess
 from pathlib import Path
 
+from harness import guards
+
 _INSPECT_COMMAND = ("docker", "inspect")
 _EXEC_COMMAND = ("docker", "exec", "--workdir")
-_FAILURE_EXIT_CODE = 1
 WORKDIR = Path("/workdir")
 
 
@@ -24,8 +25,7 @@ def exists(container: str) -> bool:
 
 def _require_container(container: str) -> None:
     """Stop when the development container is missing."""
-    if not exists(container):
-        raise SystemExit(_FAILURE_EXIT_CODE)
+    guards.stop_when(not exists(container))
 
 
 def run(container: str, command: list[str], workdir: Path) -> subprocess.CompletedProcess:

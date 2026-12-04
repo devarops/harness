@@ -18,7 +18,6 @@ _PASSED = "passed"
 _FAILED = "failed"
 _SKIPPED = "skipped"
 _RESULTS = (_PASSED, _FAILED, _SKIPPED)
-_FAILURE_EXIT_CODE = 1
 _CONFIGURATION_EXIT_CODE = 2
 
 
@@ -189,8 +188,7 @@ def verify(container: str, specs: list) -> Report:
         ValueError: If the payload cannot be read.
     """
     completed = docker.run(container, list(_QED_COMMAND), docker.WORKDIR)
-    if completed.returncode == _CONFIGURATION_EXIT_CODE:
-        raise SystemExit(_FAILURE_EXIT_CODE)
+    guards.stop_when(completed.returncode == _CONFIGURATION_EXIT_CODE)
     payload = _parse_payload(completed.stdout)
     specs_mapped, results = _map_specs(payload[_SPECS], specs)
     return Report(specs=specs_mapped, results=results)

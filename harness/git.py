@@ -4,6 +4,8 @@ import subprocess
 from operator import itemgetter
 from pathlib import Path
 
+from harness import guards
+
 _STATUS_COMMAND = ("git", "status", "--porcelain")
 _DIFF_COMMAND = ("git", "diff")
 _ADD_COMMAND = ("git", "add")
@@ -13,7 +15,6 @@ _COMMIT_PATHS_COMMAND = ("git", "show", "--name-only", "--format=", "HEAD")
 _RESET_COMMAND = ("git", "reset", "--hard")
 _PREVIOUS_COMMIT = "HEAD~1"
 _CLEAN_COMMAND = ("git", "clean", "--force", "-d")
-_FAILURE_EXIT_CODE = 1
 _STATUS_PREFIX_LENGTH = 3
 _PATH_SLICE = slice(_STATUS_PREFIX_LENGTH, None)
 
@@ -158,6 +159,5 @@ def _run(root: Path, command: list) -> str:
         SystemExit: If git cannot run the command.
     """
     completed = subprocess.run(command, cwd=root, capture_output=True, text=True)
-    if completed.returncode != 0:
-        raise SystemExit(_FAILURE_EXIT_CODE)
+    guards.stop_when(completed.returncode != 0)
     return completed.stdout

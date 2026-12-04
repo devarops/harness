@@ -6,9 +6,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from harness import guards
+
 _PI_COMMAND = ("pi", "--no-session", "--print")
 _MODELS_FLAG = "--models"
-_FAILURE_EXIT_CODE = 1
 _COMPLETE_MARKER = "<promise>COMPLETE</promise>"
 _FAILURE_PATTERN = r"<error>FAIL: (.*?)</error>"
 
@@ -61,8 +62,7 @@ def run_text(text: str, model: Optional[str] = None) -> PromptResult:
         SystemExit: If pi exits non-zero.
     """
     completed = _run_pi(text, model)
-    if completed.returncode != 0:
-        raise SystemExit(_FAILURE_EXIT_CODE)
+    guards.stop_when(completed.returncode != 0)
     return _parse_result(completed.stdout)
 
 
