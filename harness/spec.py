@@ -81,7 +81,7 @@ def _import_spec(path):
     data = tomllib.loads(path.read_text())
     criteria = data.get(_CRITERIA, [])
     _check_required_fields(criteria, path)
-    parsed_criteria = [_parse_criterion(item) for item in criteria]
+    parsed_criteria = list(map(_parse_criterion, criteria))
     return Spec(path, data[_NAME], parsed_criteria)
 
 
