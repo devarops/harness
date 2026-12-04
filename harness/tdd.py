@@ -689,13 +689,17 @@ def _diff_lines(diff_text: str):
         The line number in the new file and the line text.
     """
     lines = diff_text.splitlines()
+    steps = {
+        True: lambda number, line: _line_start(line, number),
+        False: lambda number, line: _advanced_line_number(
+            _line_start(line, number), line
+        ),
+    }
     starts = itertools.accumulate(
         itertools.chain([None], lines),
-        lambda number, line: (
-            _line_start(line, number)
-            if _skips_diff_line(_line_start(line, number), line)
-            else _advanced_line_number(_line_start(line, number), line)
-        ),
+        lambda number, line: steps[
+            _skips_diff_line(_line_start(line, number), line)
+        ](number, line),
     )
     pairs = zip(starts, lines)
     return filter(lambda pair: not _skips_diff_line(*pair), pairs)
