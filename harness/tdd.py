@@ -387,7 +387,7 @@ def _mutation_gate(
     if _mutation_clean(container, variables):
         return 0
     return _reject_mutation_cycle(
-        root, container, cycle_base, variables, streak, max_passes
+        root, container, cycle_base, criterion, streak, max_passes
     )
 
 
@@ -395,7 +395,7 @@ def _reject_mutation_cycle(
     root: Path,
     container: str,
     cycle_base: str,
-    variables: list,
+    criterion,
     streak: int,
     max_passes: int,
 ) -> int:
@@ -403,8 +403,10 @@ def _reject_mutation_cycle(
     streak += 1
     _announce(root, f"--- TDD Mutants survived {streak} of {max_passes} ---")
     _reset_cycle(root, cycle_base)
+    report = qed.verify(container, import_specs(root))
+    nodes = _mutation_nodes(container, report, criterion)
     _refuse_when(
-        not _mutation_clean(container, variables),
+        not _mutation_clean(container, _mutation_scope(nodes, nodes)),
         "Error: make mutants fails after the reset.",
     )
     _refuse_when(
