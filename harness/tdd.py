@@ -280,9 +280,9 @@ def _excluded_mutation_variables(nodes) -> list:
 
 def _mutation_scope(excluded_nodes, active_nodes) -> list:
     """Return the make variables that exclude nodes and activate others."""
-    return _excluded_mutation_variables(excluded_nodes) + [
-        f"ACTIVE={node}" for node in active_nodes
-    ]
+    return _excluded_mutation_variables(excluded_nodes) + list(
+        map("ACTIVE={}".format, active_nodes)
+    )
 
 
 def _mutation_output(container: str, variables=()) -> str:
