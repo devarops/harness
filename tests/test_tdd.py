@@ -1616,59 +1616,6 @@ def test_tdd_scores_the_refactor_before_and_after(tmp_path, monkeypatch):
     assert scores.read_text().splitlines() == [f"{old} 1"] * 3 + [f"{new} 1"] * 3
 
 
-def test_tdd_records_both_medians_in_the_log(tmp_path, monkeypatch):
-    from harness.tdd import _refactor
-
-    target = tmp_path / "target"
-    target.mkdir()
-    (target / "notes.txt").write_text("start\n")
-    (target / ".gitignore").write_text(
-        "harness.log\nscore-before.txt\nscore-after.txt\n"
-    )
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    before = tmp_path / "before"
-    pi = bin_dir / "pi"
-    pi.write_text(
-        "#!/bin/sh\n"
-        'case "$*" in\n'
-        '  *"We are now in the Refactor phase"*)\n'
-        '    printf "more\\n" >> notes.txt\n'
-        "    git add notes.txt\n"
-        '    git commit -m "Refactor notes" >/dev/null\n'
-        "    exit 0 ;;\n"
-        '  *"Commit: "*)\n'
-        f'    if printf \'%s\' "$*" | grep --quiet "Commit: $(cat {before})"; then\n'
-        "      printf '<score>4</score>'\n"
-        "    else\n"
-        "      printf '<score>2</score>'\n"
-        "    fi ;;\n"
-        "esac\n"
-        "exit 0\n"
-    )
-    pi.chmod(0o755)
-    _init_repository(target, monkeypatch)
-    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
-    monkeypatch.chdir(target)
-    before.write_text(
-        subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"],
-            cwd=target,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout
-    )
-
-    _refactor(target, 1, None)
-
-    written = (target / "harness.log").read_text().splitlines()
-    assert written[-2:] == [
-        "--- TDD Median weakness count before 4 ---",
-        "--- TDD Median weakness count after 2 ---",
-    ]
-
-
 def test_tdd_resets_a_refactor_that_raises_the_median(tmp_path, monkeypatch):
     from harness.tdd import _refactor
 
@@ -5764,3 +5711,64 @@ def test_tdd_refactor_logs_no_weakness_count_without_a_valid_score(
     _refactor(target, 1, None)
 
     assert "weakness count" not in (target / "harness.log").read_text()
+
+
+
+def test_tdd_refactor_logs_the_weakness_count_of_a_scored_side(
+    tmp_path, monkeypatch
+):
+    from harness.tdd import _refactor
+
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "notes.txt").write_text("start\n")
+    (target / ".gitignore").write_text("harness.log\n")
+    prompts = tmp_path / "prompts"
+    prompts.mkdir()
+    (prompts / "afk-score.md").write_text("Score.")
+    (prompts / "afk-refactor.md").write_text(
+        "We are now in the Refactor phase."
+    )
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    before = tmp_path / "before"
+    pi = bin_dir / "pi"
+    pi.write_text(
+        "#!/bin/sh\n"
+        'case "$*" in\n'
+        '  *"We are now in the Refactor phase"*)\n'
+        '    printf "more\\n" >> notes.txt\n'
+        "    git add notes.txt\n"
+        '    git commit -m "Refactor notes" >/dev/null\n'
+        "    exit 0 ;;\n"
+        '  *"Commit: "*)\n'
+        f'    if printf \'%s\' "$*" | grep --quiet "Commit: $(cat {before})"; then\n'
+        "      printf '<score>4</score>'\n"
+        "    else\n"
+        "      printf 'no score'\n"
+        "    fi ;;\n"
+        "esac\n"
+        "exit 0\n"
+    )
+    pi.chmod(0o755)
+    _init_repository(target, monkeypatch)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+    monkeypatch.chdir(target)
+    before.write_text(
+        subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=target,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    )
+    monkeypatch.setattr("harness.tdd.docker.exists", lambda container: False)
+    monkeypatch.setattr("harness.tdd._PROMPT_DIR", prompts)
+
+    _refactor(target, 1, None)
+
+    written = (target / "harness.log").read_text().splitlines()
+    assert [line for line in written if "weakness count" in line] == [
+        "--- TDD Weakness count before 4 ---"
+    ]
