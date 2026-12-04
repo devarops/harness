@@ -5265,3 +5265,60 @@ def test_tdd_reports_a_red_baseline_for_the_clean_test_marker(
         module._mutation_output("container")
 
     assert "red baseline" in capsys.readouterr().out
+
+
+def test_tdd_scores_the_before_commit_with_make_score(tmp_path, monkeypatch):
+    from harness.tdd import _refactor
+
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "notes.txt").write_text("start\n")
+    (target / ".gitignore").write_text(
+        "harness.log\nscore-before.txt\nscore-after.txt\n"
+    )
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    calls = tmp_path / "calls"
+    calls.write_text("")
+    docker = bin_dir / "docker"
+    docker.write_text(
+        "#!/bin/sh\n"
+        'if [ "$1" = "inspect" ]; then exit 0; fi\n'
+        f'printf \'%s\\n\' "$*" >> "{calls}"\n'
+        "printf '<score>1</score>'\n"
+        "exit 0\n"
+    )
+    docker.chmod(0o755)
+    pi = bin_dir / "pi"
+    pi.write_text(
+        "#!/bin/sh\n"
+        'case "$*" in\n'
+        '  *"We are now in the Refactor phase"*)\n'
+        '    printf "more\\n" >> notes.txt\n'
+        "    git add notes.txt\n"
+        '    git commit -m "Refactor notes" >/dev/null\n'
+        "    exit 0 ;;\n"
+        '  *"Commit: "*)\n'
+        "    printf '<score>1</score>'\n"
+        "    exit 0 ;;\n"
+        "esac\n"
+        "exit 0\n"
+    )
+    pi.chmod(0o755)
+    _init_repository(target, monkeypatch)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+    monkeypatch.chdir(target)
+    old = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=target,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+    _refactor(target, 1, None)
+
+    score_calls = [
+        line for line in calls.read_text().splitlines() if " score " in line
+    ]
+    assert len([line for line in score_calls if f"COMMIT={old}" in line]) == 1
