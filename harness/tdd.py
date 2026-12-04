@@ -297,14 +297,14 @@ def _mutation_scope(excluded_nodes, active_nodes) -> list:
 def _mutation_output(container: str, variables=()) -> str:
     """Return the mutation results, or abort when the suite cannot start."""
     completed = _run_make(container, "mutants", *variables)
+    failed = completed.returncode != 0
+    messages = {
+        (True, True): "Error: red baseline: the mutation suite failed to run clean test.",
+        (True, False): "Error: tool failure: the mutation suite could not start.",
+    }
     _refuse_when(
-        completed.returncode != 0
-        and _CLEAN_TEST_MARKER in completed.stdout,
-        "Error: red baseline: the mutation suite failed to run clean test.",
-    )
-    _refuse_when(
-        completed.returncode != 0,
-        "Error: tool failure: the mutation suite could not start.",
+        failed,
+        messages.get((failed, _CLEAN_TEST_MARKER in completed.stdout), ""),
     )
     return completed.stdout
 
