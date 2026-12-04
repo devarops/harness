@@ -756,7 +756,7 @@ def _declares_interface(root: Path) -> bool:
 
 def _contains_all(text: str, *names: str) -> bool:
     """Return whether the text contains every given name."""
-    return all(name in text for name in names)
+    return all(map(text.__contains__, names))
 
 
 def _prompt_exists(name: str) -> bool:
