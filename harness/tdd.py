@@ -529,8 +529,11 @@ def _refuse_fixture_commit(files: list) -> None:
 
 def _refuse_when(violated: bool, message: str) -> None:
     """Abort with the message when the phase violated its boundary."""
-    if violated:
-        _abort(message)
+    outcomes = {
+        True: lambda: _abort(message),
+        False: lambda: None,
+    }
+    outcomes[bool(violated)]()
 
 
 def _refactor_change(before, after) -> int:
