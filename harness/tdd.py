@@ -146,14 +146,23 @@ def _run_pass(root: Path, max_passes: int, pass_number: int, model) -> bool:
     """Run acceptance once and refuse a double failure."""
     container = _container(root)
     result = _acceptance(root, max_passes, pass_number, model)
-    if result.complete:
-        return True
-    criterion = _activation(root, container, result.output)
-    if criterion is None:
-        return False
-    _acceptance_red(root, model)
-    _inner_loop(root, container, max_passes, pass_number, model, criterion)
-    return False
+    criterion = {
+        True: lambda: None,
+        False: lambda: _activation(root, container, result.output),
+    }[result.complete]()
+    deque(
+        map(
+            lambda found: (
+                _acceptance_red(root, model),
+                _inner_loop(
+                    root, container, max_passes, pass_number, model, found
+                ),
+            ),
+            filter(lambda found: found is not None, [criterion]),
+        ),
+        maxlen=0,
+    )
+    return result.complete
 
 
 def _acceptance(
