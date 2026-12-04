@@ -666,9 +666,8 @@ def _skips_diff_line(line_number, line: str) -> bool:
 
 def _advanced_line_number(line_number: int, line: str) -> int:
     """Return the next new-file line number after a reported line."""
-    if line.startswith("-"):
-        return line_number
-    return line_number + 1
+    increment = not line.startswith("-")
+    return line_number + increment
 
 
 def _diff_lines(diff_text: str):
