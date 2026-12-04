@@ -553,10 +553,10 @@ def _refactor_change(before, after) -> int:
 
 
 def _score_side(
-    container: str, commit: str, files: list, counts: Path, prompt: Path, model
+    container: str, commit: str, files: list, counts, prompt: Path, model
 ):
-    """Clear the count file and score the files at the commit."""
-    counts.unlink(missing_ok=True)
+    """Clear the count file, if any, and score the files at the commit."""
+    counts and counts.unlink(missing_ok=True)
     made = {
         False: lambda: None,
         True: lambda: _make_score(container, commit, files),
@@ -584,15 +584,27 @@ def _score_attempt(root: Path, before: str, after: str, files: list, model) -> t
     """Score the touched files at the pre-refactor and new commits."""
     prompt = _PROMPT_DIR / _SCORE_PROMPT
     container = _container(root)
+    before_counts, after_counts = _count_paths(root)
     before_median = _score_side(
-        container, before, files, root / _BEFORE_COUNTS, prompt, model
+        container, before, files, before_counts, prompt, model
     )
     after_median = _score_side(
-        container, after, files, root / _AFTER_COUNTS, prompt, model
+        container, after, files, after_counts, prompt, model
     )
     _record_median(root, "before", before_median)
     _record_median(root, "after", after_median)
     return before_median, after_median
+
+
+def _count_paths(root: Path) -> tuple:
+    """Return the count files the target ignores, or None for each it does not."""
+    ignored = _contains_all(_gitignore(root), _BEFORE_COUNTS, _AFTER_COUNTS)
+    return tuple(
+        map(
+            lambda name: root / name if ignored else None,
+            (_BEFORE_COUNTS, _AFTER_COUNTS),
+        )
+    )
 
 
 def _undo_refactor(root: Path) -> None:

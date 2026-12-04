@@ -13,14 +13,15 @@ _RUNS = 3
 
 
 def score(
-    commit: str, files: list, count_file: Path, prompt: Path, model=None
+    commit: str, files: list, count_file, prompt: Path, model=None
 ) -> Optional[float]:
     """Run the score prompt three times and return the median of the valid counts.
 
     Args:
         commit: The commit to score.
         files: The paths to score at that commit.
-        count_file: The file that receives the valid counts, one per line.
+        count_file: The file that receives the valid counts, one per line,
+            or None to write none.
         prompt: The score prompt file.
         model: The model to name for pi, or None for pi's own.
 
@@ -33,11 +34,10 @@ def score(
         + "\n".join(files)
     )
     counts = _valid_counts(text, model)
-    if not counts:
-        return None
-    with count_file.open("a") as handle:
-        handle.write("".join(map("{}\n".format, counts)))
-    return float(median(counts))
+    if counts and count_file is not None:
+        with count_file.open("a") as handle:
+            handle.write("".join(map("{}\n".format, counts)))
+    return float(median(counts)) if counts else None
 
 
 def _valid_counts(text: str, model) -> list:
