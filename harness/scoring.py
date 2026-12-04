@@ -44,7 +44,7 @@ def _score_text(prompt: Path, commit: str, files: list) -> str:
 
 def _record_counts(counts: list, count_file) -> None:
     """Append the valid counts to the count file, unless there are none."""
-    if counts and count_file is not None:
+    if all((counts, count_file is not None)):
         with count_file.open("a") as handle:
             handle.write("".join(map("{}\n".format, counts)))
 
