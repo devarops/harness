@@ -66,10 +66,12 @@ class Report:
 
     def _named_descriptions(self, result: str) -> list:
         """Return the spec name and description of each criterion with this result."""
-        return [
-            (name, criterion.description)
-            for name, criterion in self._criteria_with_result(result)
-        ]
+        return list(
+            starmap(
+                lambda name, criterion: (name, criterion.description),
+                self._criteria_with_result(result),
+            )
+        )
 
 
 def _parse_payload(output: str):
