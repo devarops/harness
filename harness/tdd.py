@@ -407,9 +407,11 @@ def _run_cycle(
 
 def _mutation_nodes(container: str, report, criterion) -> list:
     """Return the nodes to exclude and activate for the mutation run."""
-    if len(report.failed) > 1:
-        return _excluded_nodes(report)
-    return _failing_criterion_nodes(container, criterion)
+    outcomes = {
+        True: lambda: _excluded_nodes(report),
+        False: lambda: _failing_criterion_nodes(container, criterion),
+    }
+    return outcomes[len(report.failed) > 1]()
 
 
 def _mutation_gate(
