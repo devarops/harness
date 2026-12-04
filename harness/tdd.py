@@ -752,7 +752,8 @@ def _added_production(root: Path, head: str) -> bool:
 
 def _count_with_noun(count: int, noun: str) -> str:
     """Return the count with its noun, plural unless the count is one."""
-    return f"{count} {noun}" + ("" if count == 1 else "s")
+    suffix = ("s", "")[count == 1]
+    return f"{count} {noun}{suffix}"
 
 
 def _announce(root: Path, line: str) -> None:
