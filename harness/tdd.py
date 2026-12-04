@@ -656,7 +656,7 @@ def _line_start(line: str, line_number):
 
 def _skips_diff_line(line_number, line: str) -> bool:
     """Return whether the line sits outside a hunk or is a diff header."""
-    return line_number is None or line.startswith(("---", "+++", "@@"))
+    return any((line_number is None, line.startswith(("---", "+++", "@@"))))
 
 
 def _advanced_line_number(line_number: int, line: str) -> int:
