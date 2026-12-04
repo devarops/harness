@@ -309,12 +309,24 @@ def _inner_loop(
     root: Path, container: str, max_passes: int, pass_number: int, model, criterion
 ) -> None:
     """Run inner cycles until the tests and the verification pass."""
-    cycle = 0
-    while not _make_passes(container, "verify"):
-        cycle = _run_until_kept(
+    gated = itertools.takewhile(
+        lambda _: not _make_passes(container, "verify"),
+        itertools.repeat(None),
+    )
+    cycles = itertools.accumulate(
+        gated,
+        lambda cycle, _: _run_until_kept(
             root, max_passes, pass_number, model, cycle, criterion
-        )
-        _check_tests(container)
+        ),
+        initial=0,
+    )
+    deque(
+        map(
+            lambda _: _check_tests(container),
+            itertools.islice(cycles, 1, None),
+        ),
+        maxlen=0,
+    )
 
 
 def _check_tests(container: str) -> None:
