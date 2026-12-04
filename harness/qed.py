@@ -91,12 +91,12 @@ def _parse_payload(output: str):
 
 def _check_reported_criterion(reported, criterion, spec_name: str) -> None:
     """Reject a reported criterion that does not match its TOML criterion."""
-    fields = reported if isinstance(reported, dict) else {}
-    result = fields.get(_RESULT)
+    field = getattr(reported, "get", {}.get)
+    result = field(_RESULT)
     checks = (
         (isinstance(reported, dict), f"criterion entry without fields in {spec_name}"),
         (
-            fields.get(_DESCRIPTION) == criterion.description,
+            field(_DESCRIPTION) == criterion.description,
             f"criterion description mismatch in {spec_name}",
         ),
         (result is not None, f"criterion without a result in {spec_name}"),
