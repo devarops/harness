@@ -3,6 +3,7 @@
 import json
 from collections import defaultdict
 from dataclasses import dataclass
+from operator import itemgetter
 
 from harness import docker
 
@@ -150,14 +151,13 @@ def _resolve_entry(entry: dict, specs_by_name: dict) -> tuple:
 
 def _map_specs(entries: list, specs: list) -> tuple:
     """Return the spec mapping and the reported results by spec name."""
-    specs_by_name = {spec.name: spec for spec in specs}
-    mapped = {}
-    results = {}
-    for entry in entries:
-        spec, entry_results = _resolve_entry(entry, specs_by_name)
-        mapped[spec.name] = spec
-        results[spec.name] = entry_results
-    return mapped, results
+    specs_by_name = dict(map(lambda spec: (spec.name, spec), specs))
+    resolved = map(lambda entry: _resolve_entry(entry, specs_by_name), entries)
+    rows = list(map(lambda pair: (pair[0].name, pair[0], pair[1]), resolved))
+    return (
+        dict(map(itemgetter(0, 1), rows)),
+        dict(map(itemgetter(0, 2), rows)),
+    )
 
 
 def verify(container: str, specs: list) -> Report:
