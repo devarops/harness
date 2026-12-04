@@ -488,9 +488,11 @@ def _judge_refactor(root: Path, head: str, moved: str, model):
     _refuse_fixture_commit(files)
     before_median, after_median = _score_attempt(root, head, moved, files, model)
     change = _refactor_change(before_median, after_median)
-    if change > 0:
-        _undo_refactor(root)
-    return moved if change < 0 else None
+    outcomes = {
+        -1: lambda: moved,
+        1: lambda: _undo_refactor(root),
+    }
+    return outcomes.get(change, lambda: None)()
 
 
 def _refuse_dirty_tree(root: Path) -> None:
