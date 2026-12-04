@@ -5528,6 +5528,69 @@ def test_tdd_refactor_writes_no_count_file_when_the_target_ignores_them(
     assert (before.exists(), after.exists()) == (False, False)
 
 
+def test_tdd_refactor_writes_no_count_file_when_it_undoes_the_commit(
+    tmp_path, monkeypatch
+):
+    from harness.tdd import _refactor
+
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "notes.txt").write_text("start\n")
+    (target / ".gitignore").write_text(
+        "harness.log\nscore-before.txt\nscore-after.txt\n"
+    )
+    prompts = tmp_path / "prompts"
+    prompts.mkdir()
+    (prompts / "afk-score.md").write_text("Score.")
+    (prompts / "afk-refactor.md").write_text(
+        "We are now in the Refactor phase."
+    )
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    before = tmp_path / "before"
+    pi = bin_dir / "pi"
+    pi.write_text(
+        "#!/bin/sh\n"
+        'case "$*" in\n'
+        '  *"We are now in the Refactor phase"*)\n'
+        '    printf "more\\n" >> notes.txt\n'
+        "    git add notes.txt\n"
+        '    git commit -m "Refactor notes" >/dev/null\n'
+        "    exit 0 ;;\n"
+        '  *"Commit: "*)\n'
+        f'    if printf \'%s\' "$*" | grep --quiet "Commit: $(cat {before})"; then\n'
+        "      printf '<score>4</score>'\n"
+        "    else\n"
+        "      printf '<score>9</score>'\n"
+        "    fi ;;\n"
+        "esac\n"
+        "exit 0\n"
+    )
+    pi.chmod(0o755)
+    _init_repository(target, monkeypatch)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+    monkeypatch.chdir(target)
+    before.write_text(
+        subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=target,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    )
+    monkeypatch.setattr("harness.tdd.docker.exists", lambda container: False)
+    monkeypatch.setattr("harness.tdd._PROMPT_DIR", prompts)
+
+    _refactor(target, 1, None)
+
+    before_counts, after_counts = (
+        target / "score-before.txt",
+        target / "score-after.txt",
+    )
+    assert (before_counts.exists(), after_counts.exists()) == (False, False)
+
+
 def test_check_target_inputs_accepts_a_target_without_the_score_artifacts(
     tmp_path, monkeypatch
 ):
