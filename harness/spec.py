@@ -46,8 +46,7 @@ _SENTENCE_PATTERN = r"(.+?[.!?])(?:\s|$)"
 def first_sentence(text: str) -> str:
     """Return the first sentence of text on one line."""
     normalized = " ".join(text.split())
-    match = re.match(_SENTENCE_PATTERN, normalized)
-    return match.group(1) if match else normalized
+    return next(iter(re.findall(_SENTENCE_PATTERN, normalized)), normalized)
 
 
 def import_specs(root):
