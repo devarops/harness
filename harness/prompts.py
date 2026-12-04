@@ -34,8 +34,7 @@ def _run_pi(prompt: str, model: Optional[str]) -> subprocess.CompletedProcess:
         The completed process.
     """
     pi_command = [*_PI_COMMAND]
-    if model:
-        pi_command.extend([_MODELS_FLAG, model])
+    pi_command.extend([_MODELS_FLAG, model] * bool(model))
     pi_command.append(prompt)
     return subprocess.run(pi_command, capture_output=True, text=True)
 
