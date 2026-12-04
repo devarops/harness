@@ -3,6 +3,7 @@
 import re
 from collections import deque
 from dataclasses import dataclass, field
+from itertools import repeat
 from pathlib import Path
 from typing import Optional
 
@@ -51,13 +52,8 @@ def first_sentence(text: str) -> str:
 
 def import_specs(root):
     """Return the specs under the repository root."""
-    specs = []
     seen_names = set()
-    for path in _spec_paths(root):
-        spec = _import_spec(path)
-        _record_unique_name(spec.name, seen_names)
-        specs.append(spec)
-    return specs
+    return list(map(_import_spec, _spec_paths(root), repeat(seen_names)))
 
 
 def is_spec_present(root):
@@ -77,13 +73,15 @@ def _spec_paths(root):
     return sorted((root / _SPECS_DIR).glob(_SPEC_GLOB))
 
 
-def _import_spec(path):
-    """Return the spec declared in a TOML file."""
+def _import_spec(path, seen_names):
+    """Return the spec declared in a TOML file, recording its unique name."""
     data = tomllib.loads(path.read_text())
     criteria = data.get(_CRITERIA, [])
     _check_required_fields(criteria, path)
     parsed_criteria = list(map(_parse_criterion, criteria))
-    return Spec(path, data[_NAME], parsed_criteria)
+    spec = Spec(path, data[_NAME], parsed_criteria)
+    _record_unique_name(spec.name, seen_names)
+    return spec
 
 
 def _parse_criterion(item):
