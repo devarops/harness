@@ -627,7 +627,8 @@ def _removed_lines(diff_text: str) -> list:
 
 def _spec_by_path(root: Path, path: str):
     """Return the spec the changed path names."""
-    return next(item for item in import_specs(root) if item.path == root / path)
+    wanted = root / path
+    return next(filter(lambda item: item.path == wanted, import_specs(root)))
 
 
 def _criterion_number(lines: list, line_number: int) -> int:
