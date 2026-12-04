@@ -5407,3 +5407,19 @@ def test_make_score_aborts_on_a_nonzero_make_score_exit(monkeypatch):
 
     with pytest.raises(SystemExit):
         tdd._make_score("target_dev", "abc123", ["notes.txt"])
+
+
+def test_make_score_aborts_on_a_malformed_score_marker(monkeypatch):
+    from harness import tdd
+
+    monkeypatch.setattr(tdd.docker, "exists", lambda container: True)
+    monkeypatch.setattr(
+        tdd,
+        "_run_make",
+        lambda *arguments: subprocess.CompletedProcess(
+            [], 0, "<score>many</score>", ""
+        ),
+    )
+
+    with pytest.raises(SystemExit):
+        tdd._make_score("target_dev", "abc123", ["notes.txt"])
