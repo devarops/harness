@@ -47,34 +47,6 @@ def test_tdd_rejects_a_target_that_does_not_ignore_the_log(tmp_path, monkeypatch
     assert exit_info.value.code == 1
 
 
-def test_tdd_rejects_a_target_that_does_not_ignore_the_counts(tmp_path, monkeypatch):
-    from harness.tdd import tdd
-
-    (tmp_path / "specs").mkdir()
-    (tmp_path / "specs" / "alpha.spec.toml").write_text(
-        'name = "alpha"\n\n'
-        '[[criteria]]\ndescription = "A"\n\n[criteria.verify]\nrun = "true"\n'
-    )
-    (tmp_path / "AGENTS.md").write_text("## Public interface\n\nharness tdd\n")
-    (tmp_path / ".gitignore").write_text("harness.log\n")
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    docker = bin_dir / "docker"
-    docker.write_text("#!/bin/sh\nexit 0\n")
-    docker.chmod(0o755)
-    pi = bin_dir / "pi"
-    pi.write_text("#!/bin/sh\nprintf '<promise>COMPLETE</promise>'\n")
-    pi.chmod(0o755)
-    _init_repository(tmp_path, monkeypatch)
-    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
-    monkeypatch.chdir(tmp_path)
-
-    with pytest.raises(SystemExit) as exit_info:
-        tdd()
-
-    assert exit_info.value.code == 1
-
-
 def test_tdd_rejects_a_target_without_the_mutants_target(tmp_path, monkeypatch):
     from harness.tdd import tdd
 
@@ -320,40 +292,6 @@ def test_tdd_aborts_when_the_startup_verify_fails(tmp_path, monkeypatch):
 
     with pytest.raises(SystemExit) as exit_info:
         tdd()
-
-    assert exit_info.value.code == 1
-
-
-def test_tdd_rejects_a_host_without_the_score_prompt(tmp_path, monkeypatch):
-    import harness.tdd as module
-
-    (tmp_path / "specs").mkdir()
-    (tmp_path / "specs" / "alpha.spec.toml").write_text(
-        'name = "alpha"\n\n'
-        '[[criteria]]\ndescription = "A"\n\n[criteria.verify]\nrun = "true"\n'
-    )
-    (tmp_path / "AGENTS.md").write_text("## Public interface\n\nharness tdd\n")
-    (tmp_path / ".gitignore").write_text(
-        "harness.log\nscore-before.txt\nscore-after.txt\n"
-    )
-    prompts = tmp_path / "prompts"
-    prompts.mkdir()
-    (prompts / "atdd-acceptance.md").write_text("Accept.")
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    docker = bin_dir / "docker"
-    docker.write_text("#!/bin/sh\nexit 0\n")
-    docker.chmod(0o755)
-    pi = bin_dir / "pi"
-    pi.write_text("#!/bin/sh\nprintf '<promise>COMPLETE</promise>'\n")
-    pi.chmod(0o755)
-    _init_repository(tmp_path, monkeypatch)
-    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(module, "_PROMPT_DIR", prompts)
-
-    with pytest.raises(SystemExit) as exit_info:
-        module.tdd()
 
     assert exit_info.value.code == 1
 
@@ -5579,3 +5517,25 @@ def test_tdd_refactor_writes_no_count_file_without_make_score(tmp_path, monkeypa
 
     before, after = target / "score-before.txt", target / "score-after.txt"
     assert (before.exists(), after.exists()) == (False, False)
+
+
+def test_check_target_inputs_accepts_a_target_without_the_score_artifacts(
+    tmp_path, monkeypatch
+):
+    import harness.tdd as module
+
+    (tmp_path / "specs").mkdir()
+    (tmp_path / "specs" / "alpha.spec.toml").write_text(
+        'name = "alpha"\n\n'
+        '[[criteria]]\ndescription = "A"\n\n[criteria.verify]\nrun = "true"\n'
+    )
+    (tmp_path / "AGENTS.md").write_text("## Public interface\n\nharness tdd\n")
+    (tmp_path / ".gitignore").write_text("harness.log\n")
+    prompts = tmp_path / "prompts"
+    prompts.mkdir()
+    monkeypatch.setattr(module, "_PROMPT_DIR", prompts)
+
+    try:
+        module._check_target_inputs(tmp_path)
+    except SystemExit:
+        pytest.fail("preflight still requires the score prompt or count files")
