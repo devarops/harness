@@ -32,8 +32,6 @@ _FAIL_PROMPT = "afk-fail.md"
 _GREEN_PROMPT = "afk-green.md"
 _REFACTOR_PROMPT = "afk-refactor.md"
 _SCORE_PROMPT = "afk-score.md"
-_BEFORE_COUNTS = "score-before.txt"
-_AFTER_COUNTS = "score-after.txt"
 _SURVIVED = ": survived"
 _CLEAN_TEST_MARKER = "Failed to run clean test"
 _CRITERION_START = "[[criteria]]"
@@ -574,27 +572,11 @@ def _score_attempt(root: Path, before: str, after: str, files: list, model) -> t
     """Score the touched files at the pre-refactor and new commits."""
     prompt = _PROMPT_DIR / _SCORE_PROMPT
     container = _container(root)
-    before_counts, after_counts = _count_paths(root)
-    before_median = _score_side(
-        container, before, files, before_counts, prompt, model
-    )
-    after_median = _score_side(
-        container, after, files, after_counts, prompt, model
-    )
+    before_median = _score_side(container, before, files, None, prompt, model)
+    after_median = _score_side(container, after, files, None, prompt, model)
     _record_median(root, "before", before_median)
     _record_median(root, "after", after_median)
     return before_median, after_median
-
-
-def _count_paths(root: Path) -> tuple:
-    """Return the count files the target ignores, or None for each it does not."""
-    ignored = _contains_all(_gitignore(root), _BEFORE_COUNTS, _AFTER_COUNTS)
-    return tuple(
-        map(
-            lambda name: root / name if ignored else None,
-            (_BEFORE_COUNTS, _AFTER_COUNTS),
-        )
-    )
 
 
 def _undo_refactor(root: Path) -> None:
