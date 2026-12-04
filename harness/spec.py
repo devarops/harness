@@ -37,6 +37,7 @@ _DESCRIPTION = "description"
 _VERIFY = "verify"
 _RUN = "run"
 _SKIP = "skip"
+_CRITERION_FIELDS = (_DESCRIPTION, _VERIFY)
 _SENTENCE_PATTERN = r"(.+?[.!?])(?:\s|$)"
 
 
@@ -98,10 +99,15 @@ def _check_required_fields(criteria, path):
 
 def _check_criterion_fields(criterion, path):
     """Reject a criterion table that lacks a required field."""
-    if _DESCRIPTION not in criterion:
-        raise ValueError(f"criterion without a description in {path}")
-    if _VERIFY not in criterion:
-        raise ValueError(f"criterion without a verify block in {path}")
+    missing = next(
+        filter(lambda field: field not in criterion, _CRITERION_FIELDS), None
+    )
+    if missing is not None:
+        messages = {
+            _DESCRIPTION: f"criterion without a description in {path}",
+            _VERIFY: f"criterion without a verify block in {path}",
+        }
+        raise ValueError(messages[missing])
     _check_run_command(criterion[_VERIFY], path)
 
 
