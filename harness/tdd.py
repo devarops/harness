@@ -556,7 +556,11 @@ def _score_side(
     container: str, commit: str, files: list, counts, prompt: Path, model
 ):
     """Clear the count file, if any, and score the files at the commit."""
-    counts and counts.unlink(missing_ok=True)
+    clearing = {
+        False: lambda: None,
+        True: lambda: counts.unlink(missing_ok=True),
+    }
+    clearing[counts is not None]()
     made = {
         False: lambda: None,
         True: lambda: _make_score(container, commit, files),
