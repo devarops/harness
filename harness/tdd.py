@@ -47,12 +47,16 @@ def tdd(max_passes: int = 10, model=None) -> None:
     root = Path.cwd()
     _preflight(root)
     _startup_gate(root)
-    for pass_number in range(1, max_passes + 1):
-        complete = _run_pass(root, max_passes, pass_number, model)
-        if complete:
-            return
-    _abort(
-        f"≡≡≡ DONE: {_count_with_noun(max_passes, 'acceptance cycle')} completed. ≡≡≡"
+    _refuse_when(
+        not any(
+            map(
+                lambda pass_number: _run_pass(
+                    root, max_passes, pass_number, model
+                ),
+                range(1, max_passes + 1),
+            )
+        ),
+        f"≡≡≡ DONE: {_count_with_noun(max_passes, 'acceptance cycle')} completed. ≡≡≡",
     )
 
 
