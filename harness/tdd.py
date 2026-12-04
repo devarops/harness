@@ -543,9 +543,11 @@ def _score_side(
     """Clear the count file and score the files at the commit."""
     counts.unlink(missing_ok=True)
     made = _make_score(container, commit, files)
-    if made is not None:
-        return made
-    return scoring.score(commit, files, counts, prompt, model)
+    outcomes = {
+        True: lambda: made,
+        False: lambda: scoring.score(commit, files, counts, prompt, model),
+    }
+    return outcomes[made is not None]()
 
 
 def _make_score(container: str, commit: str, files: list):
