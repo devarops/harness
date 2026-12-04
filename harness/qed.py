@@ -78,14 +78,17 @@ def _parse_payload(output: str):
     """Return the report declared by a captured qed payload.
 
     Raises:
-        ValueError: If the output is not JSON.
+        ValueError: If the output is not JSON or declares no specs list.
     """
+    messages = {
+        json.JSONDecodeError: f"unreadable qed payload: {output}",
+        TypeError: f"payload without specs: {output}",
+    }
     try:
         payload = json.loads(output)
-    except json.JSONDecodeError as error:
-        raise ValueError(f"unreadable qed payload: {output}") from error
-    if not isinstance(payload.get(_SPECS), list):
-        raise ValueError(f"payload without specs: {output}")
+        payload.get(_SPECS) + []
+    except (json.JSONDecodeError, TypeError) as error:
+        raise ValueError(messages[type(error)]) from error
     return payload
 
 
