@@ -538,8 +538,8 @@ def _make_score(container: str, commit: str):
     if not docker.exists(container):
         return None
     completed = _run_make(container, "score", f"COMMIT={commit}")
-    match = re.search(scoring._SCORE_PATTERN, completed.stdout)
-    return float(match.group(1)) if match else None
+    scores = re.findall(scoring._SCORE_PATTERN, completed.stdout)
+    return next(map(float, scores), None)
 
 
 def _score_attempt(root: Path, before: str, after: str, files: list, model) -> tuple:
