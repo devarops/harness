@@ -543,17 +543,19 @@ def _score_side(
 ):
     """Clear the count file and score the files at the commit."""
     counts.unlink(missing_ok=True)
-    made = _make_score(container, commit)
+    made = _make_score(container, commit, files)
     if made is not None:
         return made
     return scoring.score(commit, files, counts, prompt, model)
 
 
-def _make_score(container: str, commit: str):
+def _make_score(container: str, commit: str, files: list):
     """Return the score make prints for the commit, or None without one."""
     if not docker.exists(container):
         return None
-    completed = _run_make(container, "score", f"COMMIT={commit}")
+    completed = _run_make(
+        container, "score", f"COMMIT={commit}", f"FILES={','.join(files)}"
+    )
     scores = re.findall(scoring._SCORE_PATTERN, completed.stdout)
     return next(map(float, scores), None)
 
