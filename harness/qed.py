@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import dataclass
-from itertools import chain, repeat
+from itertools import chain, filterfalse, repeat
 from operator import itemgetter
 
 from harness import docker
@@ -88,27 +88,25 @@ def _parse_payload(output: str):
 
 def _check_reported_criterion(reported, criterion, spec_name: str) -> None:
     """Reject a reported criterion that does not match its TOML criterion."""
-    if not isinstance(reported, dict):
-        raise ValueError(f"criterion entry without fields in {spec_name}")
-    _check_reported_description(reported, criterion, spec_name)
-    _check_reported_result(reported, spec_name)
-
-
-def _check_reported_description(reported, criterion, spec_name: str) -> None:
-    """Reject a reported description that does not match its criterion."""
-    if reported.get(_DESCRIPTION) != criterion.description:
-        raise ValueError(f"criterion description mismatch in {spec_name}")
-
-
-def _check_reported_result(reported, spec_name: str) -> None:
-    """Reject a reported result that is missing or unknown."""
-    result = reported.get(_RESULT)
-    if result not in _RESULTS:
-        messages = {None: f"criterion without a result in {spec_name}"}
-        detail = messages.get(
-            result, f"unknown criterion result in {spec_name}: {result}"
-        )
-        raise ValueError(detail)
+    fields = reported if isinstance(reported, dict) else {}
+    result = fields.get(_RESULT)
+    checks = (
+        (isinstance(reported, dict), f"criterion entry without fields in {spec_name}"),
+        (
+            fields.get(_DESCRIPTION) == criterion.description,
+            f"criterion description mismatch in {spec_name}",
+        ),
+        (result is not None, f"criterion without a result in {spec_name}"),
+        (
+            result in _RESULTS,
+            f"unknown criterion result in {spec_name}: {result}",
+        ),
+    )
+    failed = next(
+        map(itemgetter(1), filterfalse(itemgetter(0), checks)), None
+    )
+    if failed is not None:
+        raise ValueError(failed)
 
 
 def _check_result_count(criteria: list, spec) -> None:
