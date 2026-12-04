@@ -488,9 +488,11 @@ def _refactor_attempt(root: Path, max_passes: int, attempt: int, head: str, mode
     )
     _refuse_dirty_tree(root)
     moved = git.head(root)
-    if moved == head:
-        return None
-    return _judge_refactor(root, head, moved, model)
+    outcomes = {
+        True: lambda: None,
+        False: lambda: _judge_refactor(root, head, moved, model),
+    }
+    return outcomes[moved == head]()
 
 
 def _judge_refactor(root: Path, head: str, moved: str, model):
