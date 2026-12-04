@@ -37,7 +37,7 @@ class Report:
     @property
     def failed_criteria(self) -> list:
         """Return the criteria qed reports as failed."""
-        return [criterion for _, criterion in self._criteria_with_result(_FAILED)]
+        return list(map(itemgetter(1), self._criteria_with_result(_FAILED)))
 
     @property
     def skipped(self) -> list:
