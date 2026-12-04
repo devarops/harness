@@ -556,12 +556,13 @@ def _score_side(
 
 def _make_score(container: str, commit: str, files: list):
     """Return the score make prints for the commit, or None without one."""
-    if not docker.exists(container):
-        return None
-    completed = _run_make(
-        container, "score", f"COMMIT={commit}", f"FILES={','.join(files)}"
-    )
-    scores = re.findall(scoring._SCORE_PATTERN, completed.stdout)
+    output = {
+        True: lambda: "",
+        False: lambda: _run_make(
+            container, "score", f"COMMIT={commit}", f"FILES={','.join(files)}"
+        ).stdout,
+    }[not docker.exists(container)]()
+    scores = re.findall(scoring._SCORE_PATTERN, output)
     return next(map(float, scores), None)
 
 
