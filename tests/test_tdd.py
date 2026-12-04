@@ -5391,3 +5391,19 @@ def test_tdd_scores_the_touched_files_with_make_score(tmp_path, monkeypatch):
         (f"COMMIT={old}", "FILES=notes.txt"),
         (f"COMMIT={new}", "FILES=notes.txt"),
     ]
+
+
+def test_make_score_aborts_on_a_nonzero_make_score_exit(monkeypatch):
+    from harness import tdd
+
+    monkeypatch.setattr(tdd.docker, "exists", lambda container: True)
+    monkeypatch.setattr(
+        tdd,
+        "_run_make",
+        lambda *arguments: subprocess.CompletedProcess(
+            [], 1, "<score>3</score>", ""
+        ),
+    )
+
+    with pytest.raises(SystemExit):
+        tdd._make_score("target_dev", "abc123", ["notes.txt"])
