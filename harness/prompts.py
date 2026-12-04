@@ -42,8 +42,8 @@ def _run_pi(prompt: str, model: Optional[str]) -> subprocess.CompletedProcess:
 def _parse_result(output: str) -> PromptResult:
     """Return the result described by a captured prompt output."""
     complete = _COMPLETE_MARKER in output
-    failure_match = re.search(_FAILURE_PATTERN, output)
-    failure = failure_match.group(1) if failure_match else None
+    failures = re.findall(_FAILURE_PATTERN, output)
+    failure = next(iter(failures), None)
     return PromptResult(complete=complete, failure=failure, output=output)
 
 
