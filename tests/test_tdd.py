@@ -3691,6 +3691,39 @@ def test_tdd_mutation_gate_refuses_a_green_active_criterion_with_a_non_pytest_fa
     assert exit_info.value.code == 1
 
 
+def test_tdd_recheck_aborts_on_a_non_pytest_criterion_red_after_the_reset(
+    tmp_path, monkeypatch
+):
+    from pathlib import Path
+
+    from harness import qed, spec
+    from harness import tdd as module
+
+    active = spec.Criterion("A", "pytest tests/test_a.py::test_a")
+    other = spec.Criterion("B", "shellspec spec/b.sh")
+    alpha = spec.Spec(
+        Path("specs/alpha.spec.toml"),
+        "alpha",
+        [active, other],
+    )
+    before = qed.Report({"alpha": alpha}, {"alpha": ["failed", "passed"]})
+    after = qed.Report({"alpha": alpha}, {"alpha": ["failed", "failed"]})
+    reports = iter([before, after])
+    clean_results = iter([False, True])
+    monkeypatch.setattr(module.qed, "verify", lambda container, specs: next(reports))
+    monkeypatch.setattr(module, "_container", lambda root: "container")
+    monkeypatch.setattr(module, "_command_fails", lambda container, command: True)
+    monkeypatch.setattr(module, "_reset_cycle", lambda root, base: None)
+    monkeypatch.setattr(
+        module, "_mutation_clean", lambda *arguments: next(clean_results)
+    )
+
+    with pytest.raises(SystemExit) as exit_info:
+        module._mutation_gate(tmp_path, 10, "base", 0, active)
+
+    assert exit_info.value.code == 1
+
+
 def test_tdd_counts_survivors_in_the_mutation_results(
     tmp_path, monkeypatch
 ):
