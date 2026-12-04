@@ -74,7 +74,6 @@ def _check_target_inputs(root: Path) -> None:
     _check_spec_present(root)
     _check_interface(root)
     _check_gitignore(root)
-    _check_score_prompt()
 
 
 def _check_spec_present(root: Path) -> None:
@@ -93,24 +92,11 @@ def _check_interface(root: Path) -> None:
     )
 
 
-def _check_score_prompt() -> None:
-    """Refuse a target without the score prompt."""
-    _refuse_when(
-        not _prompt_exists(_SCORE_PROMPT),
-        "Error: the score prompt is missing.",
-    )
-
-
 def _check_gitignore(root: Path) -> None:
     """Refuse a gitignore that does not hide the loop's files."""
-    gitignore = _gitignore(root)
     _refuse_when(
-        not _contains_all(gitignore, log.LOG_NAME),
+        not _contains_all(_gitignore(root), log.LOG_NAME),
         f"Error: {_GITIGNORE} must ignore {log.LOG_NAME}.",
-    )
-    _refuse_when(
-        not _contains_all(gitignore, _BEFORE_COUNTS, _AFTER_COUNTS),
-        f"Error: {_GITIGNORE} must ignore the score count files.",
     )
 
 
@@ -855,11 +841,6 @@ def _declares_interface(root: Path) -> bool:
 def _contains_all(text: str, *names: str) -> bool:
     """Return whether the text contains every given name."""
     return all(map(text.__contains__, names))
-
-
-def _prompt_exists(name: str) -> bool:
-    """Return whether the named prompt exists."""
-    return (_PROMPT_DIR / name).is_file()
 
 
 def _container(root: Path) -> str:
