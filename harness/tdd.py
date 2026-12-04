@@ -467,12 +467,10 @@ def _judge_refactor(root: Path, head: str, moved: str, model):
     files = git.commit_paths(root)
     _refuse_fixture_commit(files)
     before_median, after_median = _score_attempt(root, head, moved, files, model)
-    if _is_worse(before_median, after_median):
+    change = _refactor_change(before_median, after_median)
+    if change > 0:
         _undo_refactor(root)
-        return None
-    if _refactor_stops(before_median, after_median):
-        return None
-    return moved
+    return moved if change < 0 else None
 
 
 def _refuse_dirty_tree(root: Path) -> None:
@@ -497,16 +495,11 @@ def _refuse_when(violated: bool, message: str) -> None:
         _abort(message)
 
 
-def _is_worse(before, after) -> bool:
-    """Return whether the after median is higher than the before median."""
+def _refactor_change(before, after) -> int:
+    """Return the direction of the medians: 1 worse, -1 better, 0 otherwise."""
     if None in (before, after):
-        return False
-    return after > before
-
-
-def _refactor_stops(before, after) -> bool:
-    """Return whether the medians end the refactor loop."""
-    return None in (before, after) or after == before
+        return 0
+    return (after > before) - (after < before)
 
 
 def _score_side(commit: str, files: list, counts: Path, prompt: Path, model):
