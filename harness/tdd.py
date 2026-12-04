@@ -606,11 +606,12 @@ def _record_median(root: Path, side: str, median) -> None:
 def _changed_spec_path(root: Path) -> str:
     """Return the one changed spec path, refusing any other change."""
     changed_paths = git.changed_paths(root)
+    path = next(iter(changed_paths), "")
     _refuse_when(
-        len(changed_paths) != 1 or not changed_paths[0].startswith(_SPEC_DIR),
+        not all((len(changed_paths) == 1, path.startswith(_SPEC_DIR))),
         "Error: acceptance must change exactly one spec.",
     )
-    return changed_paths[0]
+    return path
 
 
 def _removed_skip_line(diff_text: str) -> str:
