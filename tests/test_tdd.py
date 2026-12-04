@@ -5536,3 +5536,46 @@ def test_tdd_refactor_writes_no_count_file_with_make_score(tmp_path, monkeypatch
 
     before, after = target / "score-before.txt", target / "score-after.txt"
     assert (before.exists(), after.exists()) == (False, False)
+
+
+def test_tdd_refactor_writes_no_count_file_without_make_score(tmp_path, monkeypatch):
+    from harness.tdd import _refactor
+
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "notes.txt").write_text("start\n")
+    (target / ".gitignore").write_text("harness.log\n")
+    prompts = tmp_path / "prompts"
+    prompts.mkdir()
+    (prompts / "afk-score.md").write_text("Score.")
+    (prompts / "afk-refactor.md").write_text(
+        "We are now in the Refactor phase."
+    )
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    pi = bin_dir / "pi"
+    pi.write_text(
+        "#!/bin/sh\n"
+        'case "$*" in\n'
+        '  *"We are now in the Refactor phase"*)\n'
+        '    printf "more\\n" >> notes.txt\n'
+        "    git add notes.txt\n"
+        '    git commit -m "Refactor notes" >/dev/null\n'
+        "    exit 0 ;;\n"
+        '  *"Commit: "*)\n'
+        "    printf '<score>1</score>'\n"
+        "    exit 0 ;;\n"
+        "esac\n"
+        "exit 0\n"
+    )
+    pi.chmod(0o755)
+    _init_repository(target, monkeypatch)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+    monkeypatch.chdir(target)
+    monkeypatch.setattr("harness.tdd.docker.exists", lambda container: False)
+    monkeypatch.setattr("harness.tdd._PROMPT_DIR", prompts)
+
+    _refactor(target, 1, None)
+
+    before, after = target / "score-before.txt", target / "score-after.txt"
+    assert (before.exists(), after.exists()) == (False, False)
