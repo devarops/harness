@@ -5460,3 +5460,45 @@ def test_make_score_aborts_on_a_malformed_score_marker(monkeypatch):
 
     with pytest.raises(SystemExit):
         tdd._make_score("target_dev", "abc123", ["notes.txt"])
+
+
+def test_tdd_aborts_when_the_score_dry_run_fails(tmp_path, monkeypatch):
+    import harness.tdd as module
+
+    (tmp_path / "specs").mkdir()
+    (tmp_path / "specs" / "alpha.spec.toml").write_text(
+        'name = "alpha"\n\n'
+        '[[criteria]]\ndescription = "A"\n\n[criteria.verify]\nrun = "true"\n'
+    )
+    (tmp_path / "AGENTS.md").write_text("## Public interface\n\nharness tdd\n")
+    (tmp_path / ".gitignore").write_text(
+        "harness.log\nscore-before.txt\nscore-after.txt\n"
+    )
+    prompts = tmp_path / "prompts"
+    prompts.mkdir()
+    (prompts / "afk-score.md").write_text("Score.")
+    (prompts / "atdd-acceptance.md").write_text("Accept.")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    docker = bin_dir / "docker"
+    docker.write_text(
+        "#!/bin/sh\n"
+        'if [ "$1" = "inspect" ]; then exit 0; fi\n'
+        'case "$*" in\n'
+        '  *"--dry-run score"*) exit 1 ;;\n'
+        "esac\n"
+        "exit 0\n"
+    )
+    docker.chmod(0o755)
+    pi = bin_dir / "pi"
+    pi.write_text("#!/bin/sh\nprintf '<promise>COMPLETE</promise>'\n")
+    pi.chmod(0o755)
+    _init_repository(tmp_path, monkeypatch)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(module, "_PROMPT_DIR", prompts)
+
+    with pytest.raises(SystemExit) as exit_info:
+        module.tdd()
+
+    assert exit_info.value.code == 1
