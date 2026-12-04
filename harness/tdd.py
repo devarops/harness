@@ -6,7 +6,7 @@ import sys
 import threading
 from collections import deque
 from contextlib import contextmanager
-from operator import itemgetter
+from operator import attrgetter, itemgetter
 from pathlib import Path
 
 from harness import commit, docker, git, log, prompts, qed, scoring
@@ -233,7 +233,9 @@ def _command_fails(container: str, command: str) -> bool:
 
 def _criterion_nodes(criteria) -> list:
     """Return the pytest node of each criterion, without repeats."""
-    required_nodes = (_required_pytest_node(criterion.verify) for criterion in criteria)
+    required_nodes = map(
+        _required_pytest_node, map(attrgetter("verify"), criteria)
+    )
     return list(dict.fromkeys(required_nodes))
 
 
@@ -643,7 +645,7 @@ def _skip_owner(spec, diff_text: str, removed_line: str):
 def _removed_line_number(diff_text: str, removed_line: str) -> int:
     """Return the new-file line number where the removed line sat."""
     lines = list(_diff_lines(diff_text))
-    texts = [line for _, line in lines]
+    texts = list(map(itemgetter(1), lines))
     return lines[texts.index(removed_line)][0]
 
 
@@ -671,7 +673,7 @@ def _is_production(path: str) -> bool:
 
 def _has_path(paths: list, predicate) -> bool:
     """Return whether any path satisfies the predicate."""
-    return any(predicate(path) for path in paths)
+    return any(map(predicate, paths))
 
 
 def _added_production(root: Path, head: str) -> bool:
