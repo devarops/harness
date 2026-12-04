@@ -317,14 +317,23 @@ def _run_until_kept(
     root: Path, max_passes: int, pass_number: int, model, cycle: int, criterion
 ) -> int:
     """Run cycles until the gate keeps one and return its number."""
-    streak = 0
-    while True:
-        cycle += 1
-        streak = _run_cycle(
-            root, max_passes, pass_number, model, cycle, streak, criterion
+    states = itertools.accumulate(
+        itertools.count(cycle + 1),
+        lambda state, current: (
+            current,
+            _run_cycle(
+                root, max_passes, pass_number, model, current, state[1], criterion
+            ),
+        ),
+        initial=(cycle, 0),
+    )
+    kept = next(
+        itertools.dropwhile(
+            lambda state: state[1],
+            itertools.islice(states, 1, None),
         )
-        if not streak:
-            return cycle
+    )
+    return kept[0]
 
 
 def _run_cycle(
