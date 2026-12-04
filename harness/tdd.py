@@ -805,6 +805,13 @@ def _waiting():
     if not sys.stdout.isatty():
         yield
         return
+    with _spinning():
+        yield
+
+
+@contextmanager
+def _spinning():
+    """Start the frame thread and stop it when the caller's wait ends."""
     stop = threading.Event()
     print(f"\r{_INITIAL_FRAME}", end="", flush=True)
     thread = threading.Thread(target=_spin_frames, args=(stop,), daemon=True)
