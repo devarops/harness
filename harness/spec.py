@@ -7,6 +7,8 @@ from itertools import repeat
 from pathlib import Path
 from typing import Optional
 
+from harness import guards
+
 try:
     import tomllib
 except ModuleNotFoundError:  # Python 3.10 and earlier
@@ -62,8 +64,7 @@ def is_spec_present(root):
 
 def _record_unique_name(name, seen_names):
     """Record a spec name, rejecting a repeat."""
-    if name in seen_names:
-        raise ValueError(f"duplicate spec name: {name}")
+    guards.reject_when(name in seen_names, f"duplicate spec name: {name}")
     seen_names.add(name)
 
 
@@ -102,16 +103,17 @@ def _check_criterion_fields(criterion, path):
     missing = next(
         filter(lambda field: field not in criterion, _CRITERION_FIELDS), None
     )
-    if missing is not None:
-        messages = {
-            _DESCRIPTION: f"criterion without a description in {path}",
-            _VERIFY: f"criterion without a verify block in {path}",
-        }
-        raise ValueError(messages[missing])
+    messages = {
+        _DESCRIPTION: f"criterion without a description in {path}",
+        _VERIFY: f"criterion without a verify block in {path}",
+    }
+    guards.reject_when(missing is not None, messages.get(missing, ""))
     _check_run_command(criterion[_VERIFY], path)
 
 
 def _check_run_command(verify, path):
     """Reject a verify block that declares no run command."""
-    if _RUN not in verify:
-        raise ValueError(f"criterion without a run command in {path}")
+    guards.reject_when(
+        _RUN not in verify,
+        f"criterion without a run command in {path}",
+    )

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from itertools import chain, filterfalse, repeat, starmap
 from operator import itemgetter
 
-from harness import docker
+from harness import docker, guards
 
 _QED_COMMAND = ("qed", "verify", "specs", "--json")
 _SPECS = "specs"
@@ -111,14 +111,15 @@ def _check_reported_criterion(reported, criterion, spec_name: str) -> None:
     failed = next(
         map(itemgetter(1), filterfalse(itemgetter(0), checks)), None
     )
-    if failed is not None:
-        raise ValueError(failed)
+    guards.reject_when(failed is not None, failed)
 
 
 def _check_result_count(criteria: list, spec) -> None:
     """Reject reported criteria whose count differs from the TOML spec."""
-    if len(criteria) != len(spec.criteria):
-        raise ValueError(f"criterion count mismatch for {spec.name}")
+    guards.reject_when(
+        len(criteria) != len(spec.criteria),
+        f"criterion count mismatch for {spec.name}",
+    )
 
 
 def _checked_results(criteria: list, spec) -> list:
@@ -143,9 +144,11 @@ def _checked_results(criteria: list, spec) -> list:
 def _named_spec(entry: dict, specs_by_name: dict):
     """Return the spec an entry names, rejecting a missing or unknown name."""
     name = entry.get(_SPEC)
-    if name not in specs_by_name:
-        messages = {None: f"entry without a spec name: {entry}"}
-        raise ValueError(messages.get(name, f"unknown spec name: {name}"))
+    messages = {None: f"entry without a spec name: {entry}"}
+    guards.reject_when(
+        name not in specs_by_name,
+        messages.get(name, f"unknown spec name: {name}"),
+    )
     return specs_by_name[name]
 
 
@@ -153,8 +156,10 @@ def _resolve_entry(entry: dict, specs_by_name: dict) -> tuple:
     """Return the spec an entry reports and its results, rejecting a malformed entry."""
     spec = _named_spec(entry, specs_by_name)
     criteria = entry.get(_CRITERIA)
-    if not isinstance(criteria, list):
-        raise ValueError(f"entry without a criteria list: {entry}")
+    guards.reject_when(
+        not isinstance(criteria, list),
+        f"entry without a criteria list: {entry}",
+    )
     return spec, _checked_results(criteria, spec)
 
 
