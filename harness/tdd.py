@@ -250,10 +250,11 @@ def _criterion_nodes(criteria) -> list:
 
 def _failing_criterion_nodes(container: str, criterion) -> list:
     """Return the node of a criterion whose verify fails, or no nodes."""
-    command = criterion.verify
-    if not _command_fails(container, command):
-        return []
-    return _criterion_nodes([criterion])
+    outcomes = {
+        False: lambda: [],
+        True: lambda: _criterion_nodes([criterion]),
+    }
+    return outcomes[_command_fails(container, criterion.verify)]()
 
 
 def _excluded_nodes(report) -> list:
