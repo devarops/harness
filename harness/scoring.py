@@ -30,7 +30,11 @@ def score(
     """
     counts = _valid_counts(_score_text(prompt, commit, files), model)
     _record_counts(counts, count_file)
-    return float(median(counts)) if counts else None
+    medians = {
+        False: lambda: None,
+        True: lambda: float(median(counts)),
+    }
+    return medians[bool(counts)]()
 
 
 def _score_text(prompt: Path, commit: str, files: list) -> str:
