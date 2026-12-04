@@ -35,6 +35,7 @@ _SCORE_PROMPT = "afk-score.md"
 _BEFORE_COUNTS = "score-before.txt"
 _AFTER_COUNTS = "score-after.txt"
 _SURVIVED = ": survived"
+_CLEAN_TEST_MARKER = "Failed to run clean test"
 _CRITERION_START = "[[criteria]]"
 _SKIP_FIELD = "skip"
 _HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
@@ -287,6 +288,11 @@ def _mutation_scope(excluded_nodes, active_nodes) -> list:
 def _mutation_output(container: str, variables=()) -> str:
     """Return the mutation results, or abort when the suite cannot start."""
     completed = _run_make(container, "mutants", *variables)
+    _refuse_when(
+        completed.returncode != 0
+        and _CLEAN_TEST_MARKER in completed.stdout,
+        "Error: red baseline: the mutation suite failed to run clean test.",
+    )
     _refuse_when(
         completed.returncode != 0,
         "Error: tool failure: the mutation suite could not start.",
