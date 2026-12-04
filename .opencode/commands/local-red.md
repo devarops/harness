@@ -25,6 +25,8 @@ and follow it.
 - Write exactly one failing unit test: one assertion, minimal setup, no extra
   structure. Put it under `tests/`.
 - Do not modify existing tests, production code, `TODO.md`, or `.opencode/`.
+- When the item's `Test:` line removes behavior, retire the tests that assert it
+  in this increment, and report each retired test and the clause it covered.
 - Run `make tests` and confirm that exactly one test fails.
 - The failure must be an assertion or an interface absence inside the test
   body. A failure during collection, such as a module-level import or syntax

@@ -38,7 +38,8 @@ Shared rules for the `local-*` commands. Read this file before acting.
   uncommitted.
 - Run `make tests` before acting and after writing. Report the exact result.
 - Only Red writes tests. Never modify an existing test to make production code
-  pass.
+  pass. An item whose `Test:` line removes behavior may retire the tests that
+  assert it, in the same Red increment.
 - Apply one increment only: one failing test, one minimal implementation, one
   refactoring.
 - Do not start the next phase. Report it and stop.

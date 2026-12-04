@@ -14,8 +14,10 @@ We are in the Fail sub-phase of the local TDD loop. Read
   and stop:
 
 <green>ready</green>
-- Confirm that the only uncommitted changes are the new test and its fixtures.
-  Anything else: list it and stop.
+- Confirm that the only uncommitted changes are the new test, its fixtures, and
+  any retired tests. Anything else: list it and stop.
+- When the increment retires a test, confirm it asserted only behavior the
+  `Test:` line removes. A retirement for any other reason is a rejection.
 - Confirm that the failure is an assertion or an interface absence inside the
   test body. A collection, module-level import, or syntax error is not a valid
   Red.
