@@ -424,11 +424,14 @@ def _reset_cycle(root: Path, base: str) -> None:
 
 def _refactor(root: Path, max_passes: int, model) -> None:
     """Repeat the refactor while a run adds a commit, up to the limit."""
-    head = git.head(root)
-    for attempt in range(1, max_passes + 1):
-        head = _refactor_attempt(root, max_passes, attempt, head, model)
-        if head is None:
-            return
+    heads = itertools.accumulate(
+        range(1, max_passes + 1),
+        lambda head, attempt: _refactor_attempt(
+            root, max_passes, attempt, head, model
+        ),
+        initial=git.head(root),
+    )
+    deque(itertools.takewhile(lambda head: head is not None, heads), maxlen=0)
 
 
 def _refactor_attempt(root: Path, max_passes: int, attempt: int, head: str, model):
