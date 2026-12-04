@@ -287,7 +287,7 @@ def _mutation_output(container: str, variables=()) -> str:
     completed = _run_make(container, "mutants", *variables)
     _refuse_when(
         completed.returncode != 0,
-        "Error: the mutation suite could not start.",
+        "Error: tool failure: the mutation suite could not start.",
     )
     return completed.stdout
 
