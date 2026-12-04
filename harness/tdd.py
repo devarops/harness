@@ -616,9 +616,11 @@ def _changed_spec_path(root: Path) -> str:
 def _removed_skip_line(diff_text: str) -> str:
     """Return the one skip line the diff removed, refusing any other diff."""
     removed_lines = _removed_lines(diff_text)
+    refusal = "Error: acceptance must remove exactly one skip line."
+    _refuse_when(len(removed_lines) != 1, refusal)
     _refuse_when(
-        not _removes_one_skip(removed_lines),
-        "Error: acceptance must remove exactly one skip line.",
+        not removed_lines[0].lstrip("-").strip().startswith(_SKIP_FIELD),
+        refusal,
     )
     return removed_lines[0]
 
@@ -716,13 +718,6 @@ def _removed_line_number(diff_text: str, removed_line: str) -> int:
     lines = list(_diff_lines(diff_text))
     texts = list(map(itemgetter(1), lines))
     return lines[texts.index(removed_line)][0]
-
-
-def _removes_one_skip(removed_lines: list) -> bool:
-    """Return whether the diff removes exactly one skip line."""
-    if len(removed_lines) != 1:
-        return False
-    return removed_lines[0].lstrip("-").strip().startswith(_SKIP_FIELD)
 
 
 def _is_test(path: str) -> bool:
