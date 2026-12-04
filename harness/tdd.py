@@ -754,9 +754,11 @@ def _has_path(paths: list, predicate) -> bool:
 
 def _added_production(root: Path, head: str) -> bool:
     """Return whether the prompt added a commit of production."""
-    return git.head(root) != head and _has_path(
-        git.commit_paths(root), _is_production
+    checks = (
+        lambda: git.head(root) != head,
+        lambda: _has_path(git.commit_paths(root), _is_production),
     )
+    return all(map(lambda check: check(), checks))
 
 
 def _count_with_noun(count: int, noun: str) -> str:
