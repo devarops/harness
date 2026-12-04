@@ -497,21 +497,16 @@ def _refuse_when(violated: bool, message: str) -> None:
         _abort(message)
 
 
-def _is_missing(before, after) -> bool:
-    """Return whether either median is missing."""
-    return before is None or after is None
-
-
 def _is_worse(before, after) -> bool:
     """Return whether the after median is higher than the before median."""
-    if _is_missing(before, after):
+    if None in (before, after):
         return False
     return after > before
 
 
 def _refactor_stops(before, after) -> bool:
     """Return whether the medians end the refactor loop."""
-    return _is_missing(before, after) or after == before
+    return None in (before, after) or after == before
 
 
 def _score_side(commit: str, files: list, counts: Path, prompt: Path, model):
