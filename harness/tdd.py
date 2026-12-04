@@ -509,16 +509,9 @@ def _is_worse(before, after) -> bool:
     return after > before
 
 
-def _is_equal(before, after) -> bool:
-    """Return whether both medians exist and match."""
-    if _is_missing(before, after):
-        return False
-    return after == before
-
-
 def _refactor_stops(before, after) -> bool:
     """Return whether the medians end the refactor loop."""
-    return _is_equal(before, after) or _is_missing(before, after)
+    return _is_missing(before, after) or after == before
 
 
 def _score_side(commit: str, files: list, counts: Path, prompt: Path, model):
