@@ -2,7 +2,7 @@
 
 See `DESIGN.md` for the agreed design of the `harness tdd` loop.
 
-- [*] Check make score in preflight.
+- [x] Check make score in preflight.
       Test: preflight runs `make --dry-run score` and aborts when it fails; `make tests` passes.
 
 - [ ] Drop the score prompt, the median, and the count files.
