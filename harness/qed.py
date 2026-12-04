@@ -1,8 +1,9 @@
 """Run qed and read its verification report."""
 
 import json
+from collections import deque
 from dataclasses import dataclass
-from itertools import chain, filterfalse, repeat
+from itertools import chain, filterfalse, repeat, starmap
 from operator import itemgetter
 
 from harness import docker
@@ -115,12 +116,6 @@ def _check_result_count(criteria: list, spec) -> None:
         raise ValueError(f"criterion count mismatch for {spec.name}")
 
 
-def _check_reported_criteria(criteria: list, spec) -> None:
-    """Reject each reported criterion that does not match its TOML criterion."""
-    for reported, criterion in zip(criteria, spec.criteria):
-        _check_reported_criterion(reported, criterion, spec.name)
-
-
 def _checked_results(criteria: list, spec) -> list:
     """Reject reported criteria that do not match the TOML spec.
 
@@ -128,7 +123,15 @@ def _checked_results(criteria: list, spec) -> list:
         The reported results, in criterion order.
     """
     _check_result_count(criteria, spec)
-    _check_reported_criteria(criteria, spec)
+    deque(
+        starmap(
+            lambda reported, criterion: _check_reported_criterion(
+                reported, criterion, spec.name
+            ),
+            zip(criteria, spec.criteria),
+        ),
+        maxlen=0,
+    )
     return list(map(itemgetter(_RESULT), criteria))
 
 
