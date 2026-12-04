@@ -5244,3 +5244,24 @@ def test_tdd_reports_a_tool_failure_for_a_case_mismatched_baseline_marker(
         module._mutation_output("container")
 
     assert "tool failure" in capsys.readouterr().out
+
+
+def test_tdd_reports_a_red_baseline_for_the_clean_test_marker(
+    monkeypatch, capsys
+):
+    from subprocess import CompletedProcess
+
+    from harness import tdd as module
+
+    monkeypatch.setattr(
+        module,
+        "_run_make",
+        lambda *arguments: CompletedProcess(
+            [], 1, "Failed to run clean test\n", ""
+        ),
+    )
+
+    with pytest.raises(SystemExit):
+        module._mutation_output("container")
+
+    assert "red baseline" in capsys.readouterr().out
