@@ -807,7 +807,8 @@ def _abort(message: str) -> None:
 def _declares_interface(root: Path) -> bool:
     """Return whether the target names its public interface."""
     agents = root / _AGENTS_FILE
-    return agents.is_file() and _INTERFACE_PHRASE in agents.read_text().lower()
+    text = next(map(Path.read_text, filter(Path.is_file, [agents])), "")
+    return _INTERFACE_PHRASE in text.lower()
 
 
 def _contains_all(text: str, *names: str) -> bool:
