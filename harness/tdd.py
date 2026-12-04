@@ -4,6 +4,7 @@ import itertools
 import re
 import sys
 import threading
+from collections import deque
 from contextlib import contextmanager
 from operator import itemgetter
 from pathlib import Path
@@ -696,10 +697,12 @@ def _announce(root: Path, line: str) -> None:
 
 def _spin_frames(stop: threading.Event) -> None:
     """Print the waiting frames until the stop event is set."""
-    for frame in itertools.cycle(_SPINNING_FRAMES):
-        if stop.wait(_FRAME_INTERVAL):
-            return
-        print(f"\r{frame}", end="", flush=True)
+    frames = itertools.takewhile(
+        lambda _: not stop.wait(_FRAME_INTERVAL),
+        itertools.cycle(_SPINNING_FRAMES),
+    )
+    printed = map(lambda frame: print(f"\r{frame}", end="", flush=True), frames)
+    deque(printed, maxlen=0)
 
 
 @contextmanager
