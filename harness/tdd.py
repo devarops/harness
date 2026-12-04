@@ -557,7 +557,7 @@ def _score_side(
 
 
 def _make_score(container: str, commit: str, files: list):
-    """Return the score make prints for the commit, or None without one."""
+    """Return the score make prints for the commit, or None without a usable one."""
     if not docker.exists(container):
         return None
     completed = _run_make(
@@ -565,6 +565,10 @@ def _make_score(container: str, commit: str, files: list):
     )
     _refuse_when(completed.returncode != 0, "Error: make score fails.")
     scores = re.findall(scoring._SCORE_PATTERN, completed.stdout)
+    _refuse_when(
+        bool(completed.stdout) and not scores,
+        "Error: make score prints no score.",
+    )
     return next(map(float, scores), None)
 
 
