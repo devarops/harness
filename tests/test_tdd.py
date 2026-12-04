@@ -112,6 +112,43 @@ def test_tdd_rejects_a_target_without_the_mutants_target(tmp_path, monkeypatch):
     assert exit_info.value.code == 1
 
 
+def test_tdd_aborts_when_the_mutants_dry_run_fails(tmp_path, monkeypatch):
+    from harness.tdd import tdd
+
+    (tmp_path / "specs").mkdir()
+    (tmp_path / "specs" / "alpha.spec.toml").write_text(
+        'name = "alpha"\n\n'
+        '[[criteria]]\ndescription = "A"\n\n[criteria.verify]\nrun = "true"\n'
+    )
+    (tmp_path / "AGENTS.md").write_text("## Public interface\n\nharness tdd\n")
+    (tmp_path / ".gitignore").write_text(
+        "harness.log\nscore-before.txt\nscore-after.txt\n"
+    )
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    docker = bin_dir / "docker"
+    docker.write_text(
+        "#!/bin/sh\n"
+        'if [ "$1" = "inspect" ]; then exit 0; fi\n'
+        'case "$*" in\n'
+        '  *"--dry-run mutants"*) exit 1 ;;\n'
+        "esac\n"
+        "exit 0\n"
+    )
+    docker.chmod(0o755)
+    pi = bin_dir / "pi"
+    pi.write_text("#!/bin/sh\nprintf '<promise>COMPLETE</promise>'\n")
+    pi.chmod(0o755)
+    _init_repository(tmp_path, monkeypatch)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(SystemExit) as exit_info:
+        tdd()
+
+    assert exit_info.value.code == 1
+
+
 def test_tdd_runs_mutants_before_the_first_pass(tmp_path, monkeypatch):
     from harness.tdd import tdd
 
