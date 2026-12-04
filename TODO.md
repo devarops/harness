@@ -2,7 +2,7 @@
 
 See `DESIGN.md` for the agreed design of the `harness tdd` loop.
 
-- [*] Abort when make score cannot score.
+- [x] Abort when make score cannot score.
       Test: a nonzero `make score` exit and an output without a `<score>` marker each abort the run; `make tests` passes.
 
 - [ ] Check make score in preflight.
